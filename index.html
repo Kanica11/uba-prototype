@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UrbanBuild AI — Smart Infrastructure & Site Orchestration</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1525;
+  --bg3: #161d30;
+  --bg4: #1c2540;
+  --surface: #1e2a42;
+  --surface2: #253150;
+  --border: #2a3a5c;
+  --border2: #354970;
+  --orange: #f97316;
+  --orange2: #fb923c;
+  --orange-dim: rgba(249,115,22,0.15);
+  --orange-glow: rgba(249,115,22,0.3);
+  --text: #e8edf8;
+  --text2: #9ab0d0;
+  --text3: #5a7090;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.15);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.15);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.15);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.15);
+  --purple: #a855f7;
+  --purple-dim: rgba(168,85,247,0.15);
+  --teal: #14b8a6;
+  --teal-dim: rgba(20,184,166,0.15);
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 48px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* UTILITY */
+.hidden{display:none!important;}
+.flex{display:flex;}
+.flex-col{display:flex;flex-direction:column;}
+.items-center{align-items:center;}
+.justify-between{justify-content:space-between;}
+.gap-2{gap:8px;}
+.gap-3{gap:12px;}
+.gap-4{gap:16px;}
+.gap-6{gap:24px;}
+.w-full{width:100%;}
+.text-sm{font-size:12px;}
+.text-xs{font-size:11px;}
+.font-500{font-weight:500;}
+.font-600{font-weight:600;}
+.mono{font-family:var(--mono);}
+.text-muted{color:var(--text2);}
+.text-dim{color:var(--text3);}
+.text-orange{color:var(--orange);}
+.text-green{color:var(--green);}
+.text-red{color:var(--red);}
+.text-amber{color:var(--amber);}
+.text-blue{color:var(--blue);}
+.text-purple{color:var(--purple);}
+.text-teal{color:var(--teal);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;}
+.badge-green{background:var(--green-dim);color:var(--green);}
+.badge-red{background:var(--red-dim);color:var(--red);}
+.badge-amber{background:var(--amber-dim);color:var(--amber);}
+.badge-blue{background:var(--blue-dim);color:var(--blue);}
+.badge-orange{background:var(--orange-dim);color:var(--orange);}
+.badge-purple{background:var(--purple-dim);color:var(--purple);}
+.badge-teal{background:var(--teal-dim);color:var(--teal);}
+.badge-gray{background:rgba(90,112,144,0.2);color:var(--text2);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);border:none;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:500;transition:all .2s;}
+.btn-primary{background:var(--orange);color:#fff;}
+.btn-primary:hover{background:var(--orange2);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border2);}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--orange);}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,0.3);}
+.btn-danger:hover{background:rgba(239,68,68,0.25);}
+.btn-success{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.3);}
+.btn-success:hover{background:rgba(34,197,94,0.25);}
+.btn-sm{padding:5px 12px;font-size:12px;}
+.btn-lg{padding:12px 24px;font-size:15px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;}
+.stat-value{font-size:26px;font-weight:600;color:var(--text);line-height:1;}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* INPUTS */
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius);padding:9px 12px;font-family:var(--font);font-size:13px;width:100%;outline:none;transition:border .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);}
+input::placeholder,textarea::placeholder{color:var(--text3);}
+label{font-size:12px;color:var(--text2);font-weight:500;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px;}
+.form-group{margin-bottom:16px;}
+select option{background:var(--bg3);}
+
+/* GRID */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+/* TABLES */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid rgba(42,58,92,0.5);color:var(--text2);font-size:13px;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ===================== SCREENS ===================== */
+
+/* LOGIN SCREEN */
+#screen-login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.login-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(249,115,22,0.08) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 80% 80%,rgba(59,130,246,0.06) 0%,transparent 60%);}
+.login-box{position:relative;width:420px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:40px;box-shadow:var(--shadow-lg);}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;justify-content:center;}
+.logo-icon{width:44px;height:44px;background:var(--orange);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{width:24px;height:24px;fill:white;}
+.logo-text{font-size:20px;font-weight:700;color:var(--text);}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;}
+.login-title{font-size:22px;font-weight:600;margin-bottom:6px;}
+.login-subtitle{font-size:13px;color:var(--text2);margin-bottom:28px;}
+
+/* REGISTER SCREEN */
+#screen-register{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;overflow-y:auto;padding:20px;}
+.register-box{position:relative;width:520px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:40px;box-shadow:var(--shadow-lg);}
+.steps-indicator{display:flex;gap:8px;margin-bottom:28px;}
+.step-dot{flex:1;height:4px;border-radius:2px;background:var(--border2);transition:background .3s;}
+.step-dot.active{background:var(--orange);}
+.step-dot.done{background:var(--green);}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+.step-title{font-size:16px;font-weight:600;margin-bottom:4px;}
+.step-sub{font-size:12px;color:var(--text2);margin-bottom:20px;}
+
+/* ROLE SELECTOR */
+#screen-roles{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:900;}
+.roles-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:860px;}
+.role-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center;cursor:pointer;transition:all .2s;}
+.role-card:hover{border-color:var(--orange);background:var(--surface);transform:translateY(-2px);box-shadow:0 4px 20px rgba(249,115,22,0.15);}
+.role-icon{font-size:26px;margin-bottom:10px;}
+.role-name{font-size:13px;font-weight:500;color:var(--text);}
+.role-desc{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* APP SHELL */
+#screen-app{position:fixed;inset:0;display:flex;z-index:800;}
+.sidebar{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+.sidebar-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sidebar-logo{width:32px;height:32px;background:var(--orange);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sidebar-logo svg{width:18px;height:18px;fill:white;}
+.sidebar-brand{font-size:14px;font-weight:600;color:var(--text);}
+.sidebar-nav{flex:1;padding:12px 8px;}
+.nav-section-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:8px 8px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;transition:all .15s;color:var(--text2);font-size:13px;margin-bottom:2px;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(249,115,22,0.2);}
+.nav-icon{font-size:16px;width:18px;text-align:center;}
+.sidebar-footer{padding:12px 8px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius);background:var(--bg3);}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--orange-dim);border:1px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--orange);}
+.user-name{font-size:12px;font-weight:500;color:var(--text);}
+.user-role{font-size:10px;color:var(--text3);}
+
+/* MAIN CONTENT */
+.main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:600;}
+.topbar-subtitle{font-size:11px;color:var(--text3);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.notif-btn{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;font-size:14px;}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--red);border-radius:50%;}
+.page-content{flex:1;overflow-y:auto;padding:24px;}
+
+/* PANELS (sub-pages) */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ACTION BUTTONS ROW */
+.action-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+
+/* LIST ITEMS */
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(42,58,92,0.4);transition:background .15s;}
+.list-item:last-child{border-bottom:none;}
+.list-item:hover{background:rgba(255,255,255,0.02);}
+.list-item-title{font-size:13px;font-weight:500;color:var(--text);}
+.list-item-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* PROGRESS BAR */
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--orange);border-radius:2px;transition:width .5s;}
+
+/* HAZARD STATE MACHINE */
+.state-machine{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.state-node{padding:5px 12px;border-radius:99px;font-size:11px;font-weight:500;border:1px solid var(--border2);color:var(--text3);cursor:pointer;transition:all .2s;}
+.state-node.active-state{background:var(--orange-dim);color:var(--orange);border-color:rgba(249,115,22,0.4);}
+.state-node.done-state{background:var(--green-dim);color:var(--green);border-color:rgba(34,197,94,0.3);}
+.state-detail{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:8px;}
+.state-detail-title{font-size:13px;font-weight:600;color:var(--orange);margin-bottom:4px;}
+.state-detail-desc{font-size:12px;color:var(--text2);line-height:1.5;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-xl);padding:28px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-size:16px;font-weight:600;}
+.modal-close{width:28px;height:28px;background:var(--bg3);border:none;border-radius:var(--radius);color:var(--text2);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--text);background:var(--surface);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:12px 16px;font-size:13px;z-index:9999;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;animation:slideUp .3s ease;max-width:320px;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.toast-success{border-left:3px solid var(--green);}
+.toast-error{border-left:3px solid var(--red);}
+.toast-info{border-left:3px solid var(--blue);}
+
+/* CHECKIN FLOW */
+.checkin-step{text-align:center;padding:20px;}
+.checkin-icon{font-size:48px;margin-bottom:16px;}
+.gps-pulse{display:inline-block;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+.zone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}
+.zone-btn{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;cursor:pointer;transition:all .2s;}
+.zone-btn:hover,.zone-btn.selected{border-color:var(--orange);background:var(--orange-dim);}
+.zone-btn-name{font-size:13px;font-weight:500;}
+.zone-btn-type{font-size:11px;color:var(--text3);}
+
+/* AI RECOMMENDATION */
+.ai-card{background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(168,85,247,0.08));border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius-lg);padding:14px 16px;}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-dim);color:var(--blue);border-radius:99px;font-size:10px;font-weight:600;padding:2px 8px;letter-spacing:.3px;text-transform:uppercase;margin-bottom:8px;}
+.ai-conf{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;}
+.conf-high{background:var(--green-dim);color:var(--green);}
+.conf-med{background:var(--amber-dim);color:var(--amber);}
+
+/* IOT SENSOR */
+.sensor-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(42,58,92,0.4);}
+.sensor-name{font-size:12px;color:var(--text2);}
+.sensor-val{font-family:var(--mono);font-size:13px;font-weight:500;}
+.sensor-bar{flex:1;margin:0 12px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.sensor-fill{height:100%;border-radius:2px;}
+.fill-green{background:var(--green);}
+.fill-amber{background:var(--amber);}
+.fill-red{background:var(--red);}
+
+/* NOTIFICATION PANEL */
+.notif-panel{position:fixed;top:52px;right:16px;width:300px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);z-index:8000;max-height:400px;overflow-y:auto;}
+.notif-header{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;}
+.notif-item{padding:12px 16px;border-bottom:1px solid rgba(42,58,92,0.4);cursor:pointer;}
+.notif-item:hover{background:rgba(255,255,255,0.02);}
+.notif-item-title{font-size:12px;font-weight:500;color:var(--text);}
+.notif-item-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.notif-dot2{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;}
+
+/* GPS MAP MOCK */
+.gps-map{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);height:140px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.gps-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(42,58,92,0.4) 1px,transparent 1px),linear-gradient(90deg,rgba(42,58,92,0.4) 1px,transparent 1px);background-size:20px 20px;}
+.gps-marker{position:absolute;width:14px;height:14px;background:var(--orange);border-radius:50%;border:2px solid white;box-shadow:0 0 0 6px rgba(249,115,22,0.2);}
+.gps-zone{position:absolute;border:2px dashed rgba(34,197,94,0.5);background:rgba(34,197,94,0.05);border-radius:8px;}
+
+/* COMPLIANCE PACKET */
+.compliance-doc{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;}
+.doc-icon{font-size:20px;width:28px;text-align:center;}
+.doc-name{font-size:12px;font-weight:500;color:var(--text);}
+.doc-meta{font-size:11px;color:var(--text3);}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeIn .3s ease forwards;}
+
+/* DIGITAL TWIN MOCK */
+.twin-view{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;}
+.twin-floor{display:flex;gap:4px;margin-bottom:4px;}
+.twin-block{flex:1;height:22px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;}
+.twin-label{font-size:10px;color:var(--text3);width:28px;display:flex;align-items:center;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{width:60px;}.sidebar-brand,.user-name,.user-role,.nav-item span{display:none;}
+  .grid-3{grid-template-columns:1fr 1fr;}.grid-4{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- =============== LOGIN =============== -->
+<div id="screen-login">
+  <div class="login-bg"></div>
+  <div class="login-box fade-in">
+    <div class="login-logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div>
+      <div>
+        <div class="logo-text">UrbanBuild AI</div>
+        <div class="logo-sub">Construction Intelligence</div>
+      </div>
+    </div>
+    <div class="login-title">Welcome Back</div>
+    <div class="login-subtitle">Sign in to your Digital Passport</div>
+    <div class="form-group"><label>Email</label><input type="email" placeholder="you@company.com.au" id="login-email" value="alex@urbanbuild.com.au"></div>
+    <div class="form-group"><label>Password</label><input type="password" placeholder="••••••••" value="••••••••"></div>
+    <button class="btn btn-primary w-full btn-lg" onclick="showRoles()" style="margin-top:8px;">Sign In →</button>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3);">No account? <a href="#" onclick="showRegister()" style="color:var(--orange);text-decoration:none;">Register Digital Passport</a></p>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:11px;color:var(--text3);">Demo quick access:</span>
+      <span onclick="quickLogin('worker')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🦺 Site Worker</span>
+      <span onclick="quickLogin('supervisor')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">📋 Supervisor</span>
+      <span onclick="quickLogin('pm')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">📊 Project Manager</span>
+      <span onclick="quickLogin('safety')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🛡️ Safety Officer</span>
+      <span onclick="quickLogin('logistics')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🚛 Logistics</span>
+      <span onclick="quickLogin('inspector')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🔍 Inspector</span>
+      <span onclick="quickLogin('maintenance')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🔧 Maintenance</span>
+      <span onclick="quickLogin('admin')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">⚙️ Admin</span>
+      <span onclick="quickLogin('subcontractor')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🔨 Subcontractor</span>
+      <span onclick="quickLogin('facility')" style="font-size:11px;color:var(--orange);cursor:pointer;text-decoration:underline;">🏢 Facility</span>
+    </div>
+  </div>
+</div>
+
+<!-- =============== REGISTER =============== -->
+<div id="screen-register" class="hidden">
+  <div class="register-box fade-in">
+    <a href="#" onclick="showLogin()" style="font-size:12px;color:var(--text2);text-decoration:none;display:inline-flex;align-items:center;gap:5px;margin-bottom:20px;">← Back to Login</a>
+    <div class="login-logo" style="margin-bottom:20px;">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div>
+      <div><div class="logo-text">Register Digital Passport</div><div class="logo-sub" style="font-size:11px;">Create your verified profile for site access</div></div>
+    </div>
+    <div class="steps-indicator">
+      <div class="step-dot active" id="sdot-1"></div>
+      <div class="step-dot" id="sdot-2"></div>
+      <div class="step-dot" id="sdot-3"></div>
+      <div class="step-dot" id="sdot-4"></div>
+      <div class="step-dot" id="sdot-5"></div>
+    </div>
+    <div id="step-labels" style="display:flex;justify-content:space-between;margin-bottom:20px;">
+      <span style="font-size:10px;color:var(--text3);">Personal</span>
+      <span style="font-size:10px;color:var(--text3);">Role</span>
+      <span style="font-size:10px;color:var(--text3);">Credentials</span>
+      <span style="font-size:10px;color:var(--text3);">Inductions</span>
+      <span style="font-size:10px;color:var(--text3);">Verify</span>
+    </div>
+    <!-- Step 1 -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-title">Personal Information</div>
+      <div class="step-sub">Full name, email, contact details</div>
+      <div class="form-group"><label>Full Name</label><input type="text" placeholder="John Smith" value="Alex Thompson"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="john@company.com" value="alex@urbanbuild.com.au"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+61 4XX XXX XXX" value="+61 412 345 678"></div>
+      <div class="form-group"><label>Company / Employer</label><input type="text" placeholder="ABC Constructions Pty Ltd" value="SteelCo Pty Ltd"></div>
+    </div>
+    <!-- Step 2 -->
+    <div class="step-panel" id="step-2">
+      <div class="step-title">Role & Company</div>
+      <div class="step-sub">Select your site role and access level</div>
+      <div class="form-group"><label>Site Role</label>
+        <select><option>Site Worker</option><option>Subcontractor</option><option>Site Supervisor</option><option>Project Manager</option><option>Safety & Compliance Officer</option><option>Logistics Coordinator</option><option>Plant & Equipment Operator</option><option>Government Inspector</option><option>Private Building Surveyor</option><option>UBA Administrator</option></select>
+      </div>
+      <div class="form-group"><label>Trade Type</label><select><option>Structural Steel</option><option>Concrete</option><option>Electrical</option><option>Plumbing</option><option>HVAC</option><option>Glazing</option><option>Other</option></select></div>
+      <div class="form-group"><label>ABN</label><input type="text" placeholder="XX XXX XXX XXX" value="12 345 678 901"></div>
+      <div class="form-group"><label>Emergency Contact</label><input type="text" placeholder="Name — Phone" value="Jane Thompson — +61 423 456 789"></div>
+    </div>
+    <!-- Step 3 -->
+    <div class="step-panel" id="step-3">
+      <div class="step-title">Credentials & Licenses</div>
+      <div class="step-sub">Upload your White Card and high-risk licenses</div>
+      <div class="form-group"><label>White Card Number</label><input type="text" placeholder="QLD-XXXXXXXXX" value="NSW-WC-2021-048392"></div>
+      <div class="form-group"><label>White Card Expiry</label><input type="date" value="2027-06-15"></div>
+      <div class="form-group"><label>High Risk Work License (if applicable)</label><input type="text" placeholder="License number" value="HRWL-NSW-CR-77291"></div>
+      <div class="form-group"><label>License Classes</label><select><option>Crane Operation (C2)</option><option>Rigging (RE)</option><option>Scaffolding (SB)</option><option>Dogging (DG)</option><option>Forklift (LF)</option></select></div>
+      <div style="background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;" onclick="toast('📎 File upload: license-scan.pdf attached','success')">
+        <div style="font-size:24px;margin-bottom:6px;">📎</div>
+        <div style="font-size:12px;color:var(--text3);">Click to upload license scan (PDF/JPG)</div>
+      </div>
+    </div>
+    <!-- Step 4 -->
+    <div class="step-panel" id="step-4">
+      <div class="step-title">Site Inductions</div>
+      <div class="step-sub">Confirm completed site-specific inductions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" checked style="width:auto;"> General Site Induction — Melbourne CBD Tower</label>
+        <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Fire Safety & Emergency Procedures</label>
+        <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Working at Heights — Level 5 & Above</label>
+        <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" style="width:auto;"> Confined Space Entry</label>
+        <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" style="width:auto;"> Hot Work Permit Holder</label>
+      </div>
+      <div class="form-group" style="margin-top:16px;"><label>Induction Date</label><input type="date" value="2026-03-10"></div>
+    </div>
+    <!-- Step 5 -->
+    <div class="step-panel" id="step-5">
+      <div class="step-title">Verification & Review</div>
+      <div class="step-sub">Review your Digital Passport before submission</div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div class="user-avatar" style="width:40px;height:40px;font-size:14px;">AT</div>
+          <div><div style="font-weight:600;">Alex Thompson</div><div style="font-size:11px;color:var(--text3);">Site Worker · SteelCo Pty Ltd</div></div>
+          <span class="badge badge-amber" style="margin-left:auto;">Pending Verification</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+          <div><span style="color:var(--text3);">White Card:</span> <span>NSW-WC-2021-048392</span></div>
+          <div><span style="color:var(--text3);">Expiry:</span> <span class="text-green">15 Jun 2027</span></div>
+          <div><span style="color:var(--text3);">Trade:</span> <span>Structural Steel</span></div>
+          <div><span style="color:var(--text3);">ABN:</span> <span>12 345 678 901</span></div>
+        </div>
+      </div>
+      <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--text2);margin-bottom:16px;">
+        ℹ️ Your profile will be reviewed by a UBA Administrator within 24 hours. You will receive email confirmation once verified.
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:10px;text-transform:none;font-size:12px;color:var(--text2);cursor:pointer;">
+        <input type="checkbox" checked style="width:auto;margin-top:2px;"> I declare all information is accurate and I agree to the UBA Site Access Terms and RMIT Electronic Submission requirements.
+      </label>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:24px;">
+      <button class="btn btn-secondary" id="reg-back" onclick="regStep(-1)" style="visibility:hidden;">← Back</button>
+      <button class="btn btn-primary" id="reg-next" onclick="regStep(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============== ROLE SELECTOR =============== -->
+<div id="screen-roles" class="hidden">
+  <div style="text-align:center;margin-bottom:32px;">
+    <div class="login-logo" style="justify-content:center;margin-bottom:8px;">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div>
+      <div class="logo-text" style="font-size:22px;">UrbanBuild AI</div>
+    </div>
+    <div style="font-size:13px;color:var(--text3);">Select your role to access your dashboard</div>
+  </div>
+  <div class="roles-grid">
+    <div class="role-card" onclick="enterApp('worker')"><div class="role-icon">🦺</div><div class="role-name">Site Worker</div><div class="role-desc">Tasks, check-in, hazards</div></div>
+    <div class="role-card" onclick="enterApp('supervisor')"><div class="role-icon">📋</div><div class="role-name">Site Supervisor</div><div class="role-desc">Milestones, workers, claims</div></div>
+    <div class="role-card" onclick="enterApp('pm')"><div class="role-icon">📊</div><div class="role-name">Project Manager</div><div class="role-desc">Schedule, AI, handover</div></div>
+    <div class="role-card" onclick="enterApp('safety')"><div class="role-icon">🛡️</div><div class="role-name">Safety Officer</div><div class="role-desc">Hazards, incidents, zones</div></div>
+    <div class="role-card" onclick="enterApp('logistics')"><div class="role-icon">🚛</div><div class="role-name">Logistics Coordinator</div><div class="role-desc">Deliveries, vehicles, equipment</div></div>
+    <div class="role-card" onclick="enterApp('inspector')"><div class="role-icon">🔍</div><div class="role-name">Inspector / Surveyor</div><div class="role-desc">Inspections, defects, compliance</div></div>
+    <div class="role-card" onclick="enterApp('maintenance')"><div class="role-icon">🔧</div><div class="role-name">Maintenance Manager</div><div class="role-desc">Assets, IoT, maintenance</div></div>
+    <div class="role-card" onclick="enterApp('admin')"><div class="role-icon">⚙️</div><div class="role-name">UBA Administrator</div><div class="role-desc">Users, templates, audit logs</div></div>
+    <div class="role-card" onclick="enterApp('subcontractor')"><div class="role-icon">🔨</div><div class="role-name">Subcontractor</div><div class="role-desc">Tasks, claims, work logs</div></div>
+    <div class="role-card" onclick="enterApp('facility')"><div class="role-icon">🏢</div><div class="role-name">Facility Manager</div><div class="role-desc">Handover, manuals, assets</div></div>
+  </div>
+  <div style="text-align:center;margin-top:24px;"><a href="#" onclick="showLogin()" style="font-size:12px;color:var(--text3);text-decoration:none;">← Back to Login</a></div>
+</div>
+
+<!-- =============== APP SHELL =============== -->
+<div id="screen-app" class="hidden">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></div>
+      <div><div class="sidebar-brand">UrbanBuild AI</div><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;">Construction Intelligence</div></div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">AT</div>
+        <div>
+          <div class="user-name" id="user-name">Alex Thompson</div>
+          <div class="user-role" id="user-role">Site Worker</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" style="flex:1;font-size:11px;" onclick="showRoles()">⇄ Switch Role</button>
+        <button class="btn btn-secondary btn-sm" onclick="showLogin()">↩</button>
+      </div>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-subtitle" id="topbar-subtitle">Melbourne CBD Tower — Sprint 3</div>
+      </div>
+      <div class="topbar-right">
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);">📍 Melbourne VIC</div>
+        <div class="notif-btn" onclick="toggleNotif()">🔔<div class="notif-dot"></div></div>
+        <div style="width:32px;height:32px;background:var(--orange-dim);border:1px solid var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--orange);" id="topbar-avatar">AT</div>
+      </div>
+    </div>
+    <div class="page-content" id="page-content"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel hidden" id="notif-panel">
+  <div class="notif-header">🔔 Notifications <span class="badge badge-red" style="margin-left:6px;">3</span></div>
+  <div class="notif-item"><div class="notif-item-title"><span class="notif-dot2" style="background:var(--red)"></span>Critical: HZ-047 Exposed rebar — Zone A</div><div class="notif-item-sub">Safety Officer assigned · 2 min ago</div></div>
+  <div class="notif-item"><div class="notif-item-title"><span class="notif-dot2" style="background:var(--amber)"></span>AI Alert: Structural inspection delay — 5 days impact</div><div class="notif-item-sub">Project Manager notified · 15 min ago</div></div>
+  <div class="notif-item"><div class="notif-item-title"><span class="notif-dot2" style="background:var(--blue)"></span>Delivery TRK-022 arriving in 23 min — Concrete Bay 2</div><div class="notif-item-sub">Logistics Coordinator · 1 hr ago</div></div>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modal-container"></div>
+
+<script>
+// =================== STATE ===================
+let currentRole = 'worker';
+let currentPanel = 'dashboard';
+let regCurrentStep = 1;
+let notifOpen = false;
+let checkinStep = 0;
+let selectedZone = null;
+let hazardState = 0;
+
+const hazardStates = [
+  {name:'Reported', desc:'Worker submits hazard report with geo-tagged photo. System validates and assigns Safety Officer. Triggered when a site worker identifies a hazard and completes the hazard report form.'},
+  {name:'Under Assessment', desc:'Safety Officer reviews the hazard. System displays full details, location, severity inputs. Officer evaluates risk level.'},
+  {name:'Zone Cordoned', desc:'Affected zone is highlighted in red on the 3D Site Digital Twin. Physical barriers requested. Area marked restricted on all worker apps.'},
+  {name:'Notifying Stakeholders', desc:'Instant push alerts sent to Safety Officer and Trade Foreman. Escalation triggered if no acknowledgement within 15 minutes.'},
+  {name:'Analysing Root Cause', desc:'Safety Officer investigates. System generates pre-filled incident report using site data: weather, lighting, personnel present at time of hazard.'},
+  {name:'Access Restricted', desc:'For high-risk activities (Confined Space, Hot Work), system interfaces with digital access controls. Only certified workers can enter.'},
+  {name:'Under Mitigation', desc:'Assigned qualified worker resolves hazard. Trade Foreman verifies worker certification before task assignment.'},
+  {name:'Mitigation Verified', desc:'Resolution approved by Safety Officer. System checks all sub-states complete, no outstanding risks before generating closure report.'},
+  {name:'Resolved', desc:'Incident logged and archived. Stakeholders notified of closure. System auto-closes after 30 days if no outstanding risk.'}
+];
+
+const roleConfigs = {
+  worker: {
+    name:'Alex Thompson', role:'Site Worker', avatar:'AT', color:'var(--orange)',
+    title:'Site Worker Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📋',label:'Task Feed',panel:'tasks'},
+      {icon:'📍',label:'Check In to Site',panel:'checkin'},
+      {icon:'⚠️',label:'Report Hazard',panel:'hazard-report'},
+      {icon:'📤',label:'Upload Work Log',panel:'worklog'},
+      {icon:'👤',label:'My Profile',panel:'profile'}
+    ]
+  },
+  supervisor: {
+    name:'Jordan Lee', role:'Site Supervisor', avatar:'JL', color:'var(--blue)',
+    title:'Site Supervisor Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'🚩',label:'Milestones',panel:'milestones'},
+      {icon:'👷',label:'Workers',panel:'workers'},
+      {icon:'💰',label:'Progress Claims',panel:'claims'},
+      {icon:'📐',label:'Assign Tasks',panel:'assign-tasks'},
+      {icon:'🔍',label:'Compliance Packet',panel:'compliance-packet'}
+    ]
+  },
+  pm: {
+    name:'Morgan Zhang', role:'Project Manager', avatar:'MZ', color:'var(--purple)',
+    title:'Project Manager Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📅',label:'Master Schedule',panel:'schedule'},
+      {icon:'⚡',label:'AI Optimise',panel:'ai-optimise'},
+      {icon:'👥',label:'Reassign Crew',panel:'reassign'},
+      {icon:'📖',label:'Handover Manual',panel:'handover'},
+      {icon:'📊',label:'Analytics',panel:'analytics'}
+    ]
+  },
+  safety: {
+    name:'Sam Rivera', role:'Safety Officer', avatar:'SR', color:'var(--red)',
+    title:'Safety Officer Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'⚠️',label:'Hazards',panel:'hazards'},
+      {icon:'🔒',label:'Zone Access',panel:'zone-access'},
+      {icon:'📄',label:'Incident Reports',panel:'incidents'},
+      {icon:'📋',label:'SWMS Audits',panel:'swms'},
+      {icon:'📊',label:'Safety Analytics',panel:'safety-analytics'}
+    ]
+  },
+  logistics: {
+    name:'Casey Nguyen', role:'Logistics Coordinator', avatar:'CN', color:'var(--green)',
+    title:'Logistics Coordinator Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📦',label:'Deliveries',panel:'deliveries'},
+      {icon:'🚛',label:'Track Vehicles',panel:'vehicles'},
+      {icon:'🔧',label:'Equipment Booking',panel:'equipment'},
+      {icon:'📅',label:'Delivery Schedule',panel:'del-schedule'},
+      {icon:'📊',label:'Logistics Report',panel:'log-report'}
+    ]
+  },
+  inspector: {
+    name:'Pat Wilson', role:'Inspector / Surveyor', avatar:'PW', color:'var(--teal)',
+    title:'Inspector / Surveyor Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'🔍',label:'Inspections',panel:'inspections'},
+      {icon:'❌',label:'Defect Tickets',panel:'defects'},
+      {icon:'📋',label:'Compliance',panel:'compliance'},
+      {icon:'📄',label:'Review Packets',panel:'review-packets'},
+      {icon:'📊',label:'Audit Trail',panel:'audit-trail'}
+    ]
+  },
+  maintenance: {
+    name:'Riley Chen', role:'Maintenance Manager', avatar:'RC', color:'var(--amber)',
+    title:'Maintenance Manager Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'🔔',label:'IoT Alerts',panel:'iot-alerts'},
+      {icon:'🔩',label:'Asset Registry',panel:'assets'},
+      {icon:'📡',label:'IoT Telemetry',panel:'iot'},
+      {icon:'📅',label:'Schedule Maintenance',panel:'sched-maint'},
+      {icon:'📊',label:'Asset Analytics',panel:'asset-analytics'}
+    ]
+  },
+  admin: {
+    name:'Chris Admin', role:'UBA Administrator', avatar:'CA', color:'var(--text2)',
+    title:'UBA Administrator Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📄',label:'Compliance Templates',panel:'templates'},
+      {icon:'👥',label:'User Accounts',panel:'users'},
+      {icon:'🔐',label:'Audit Logs',panel:'audit'},
+      {icon:'🔗',label:'API Integrations',panel:'integrations'},
+      {icon:'⚙️',label:'System Settings',panel:'settings'}
+    ]
+  },
+  subcontractor: {
+    name:'James Kowalski', role:'Subcontractor', avatar:'JK', color:'var(--teal)',
+    title:'Subcontractor Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📋',label:'Task Feed',panel:'tasks'},
+      {icon:'📍',label:'Check In to Site',panel:'checkin'},
+      {icon:'⚠️',label:'Report Hazard',panel:'hazard-report'},
+      {icon:'💰',label:'Progress Claims',panel:'claims'},
+      {icon:'📤',label:'Upload Work Log',panel:'worklog'},
+      {icon:'👤',label:'My Profile',panel:'profile'}
+    ]
+  },
+  facility: {
+    name:'Dana Patel', role:'Facility Manager', avatar:'DP', color:'var(--purple)',
+    title:'Facility Manager Dashboard',
+    nav:[
+      {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+      {icon:'📖',label:'Digital Handover Manual',panel:'handover'},
+      {icon:'🔩',label:'Asset Register',panel:'assets'},
+      {icon:'📋',label:'Compliance Documents',panel:'compliance'},
+      {icon:'🔧',label:'Maintenance Schedule',panel:'sched-maint'},
+      {icon:'📊',label:'Facility Analytics',panel:'analytics'}
+    ]
+  }
+};
+
+// =================== NAVIGATION ===================
+function showLogin(){
+  hide(['screen-register','screen-roles','screen-app']);
+  show('screen-login');
+}
+function showRegister(){
+  hide(['screen-login','screen-roles','screen-app']);
+  show('screen-register');
+  regCurrentStep=1;updateRegSteps();
+}
+function showRoles(){
+  hide(['screen-login','screen-register','screen-app']);
+  show('screen-roles');
+}
+function enterApp(role){
+  currentRole=role;
+  hide(['screen-login','screen-register','screen-roles']);
+  show('screen-app');
+  buildSidebar();
+  loadPanel('dashboard');
+}
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(ids){(Array.isArray(ids)?ids:[ids]).forEach(id=>document.getElementById(id).classList.add('hidden'));}
+function quickLogin(role){showRoles();}
+
+// =================== SIDEBAR ===================
+function buildSidebar(){
+  const cfg=roleConfigs[currentRole];
+  document.getElementById('user-name').textContent=cfg.name;
+  document.getElementById('user-role').textContent=cfg.role;
+  document.getElementById('user-avatar').textContent=cfg.avatar;
+  document.getElementById('topbar-avatar').textContent=cfg.avatar;
+  document.getElementById('topbar-avatar').style.background=cfg.color.replace('var(','').replace(')','');
+  document.getElementById('topbar-title').textContent=cfg.title;
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='<div class="nav-section-label">Navigation</div>';
+  cfg.nav.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='nav-item'+(item.panel==='dashboard'?' active':'');
+    el.id='nav-'+item.panel;
+    el.innerHTML=`<span class="nav-icon">${item.icon}</span><span>${item.label}</span>`;
+    el.onclick=()=>loadPanel(item.panel);
+    nav.appendChild(el);
+  });
+}
+
+function setActiveNav(panel){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+panel);
+  if(el)el.classList.add('active');
+}
+
+function loadPanel(panel){
+  currentPanel=panel;
+  setActiveNav(panel);
+  const content=document.getElementById('page-content');
+  content.innerHTML='<div class="fade-in">'+getPanel(panel)+'</div>';
+  const cfg=roleConfigs[currentRole];
+  const nav=cfg.nav.find(n=>n.panel===panel);
+  document.getElementById('topbar-title').textContent=nav?nav.label:cfg.title;
+  document.getElementById('topbar-subtitle').textContent='Melbourne CBD Tower — Sprint 3';
+  initPanelJS(panel);
+}
+
+// =================== REGISTRATION STEPS ===================
+function regStep(dir){
+  regCurrentStep+=dir;
+  if(regCurrentStep<1)regCurrentStep=1;
+  if(regCurrentStep>5)regCurrentStep=5;
+  if(regCurrentStep===5&&dir===1){
+    document.getElementById('reg-next').textContent='Submit Application ✓';
+    document.getElementById('reg-next').onclick=()=>{toast('✅ Digital Passport submitted for verification','success');showRoles();};
+  }else{
+    document.getElementById('reg-next').textContent=regCurrentStep===5?'Submit Application ✓':'Next →';
+    document.getElementById('reg-next').onclick=()=>regStep(1);
+  }
+  updateRegSteps();
+}
+function updateRegSteps(){
+  for(let i=1;i<=5;i++){
+    document.getElementById('step-'+i).className='step-panel'+(i===regCurrentStep?' active':'');
+    const dot=document.getElementById('sdot-'+i);
+    dot.className='step-dot'+(i<regCurrentStep?' done':i===regCurrentStep?' active':'');
+  }
+  document.getElementById('reg-back').style.visibility=regCurrentStep>1?'visible':'hidden';
+}
+
+// =================== NOTIFICATIONS ===================
+function toggleNotif(){
+  notifOpen=!notifOpen;
+  document.getElementById('notif-panel').classList.toggle('hidden',!notifOpen);
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#notif-panel')&&!e.target.closest('.notif-btn'))
+    {notifOpen=false;document.getElementById('notif-panel').classList.add('hidden');}
+});
+
+// =================== TOAST ===================
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// =================== MODAL ===================
+function openModal(title,content,footer=''){
+  document.getElementById('modal-container').innerHTML=`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal-box fade-in">
+        <div class="modal-header">
+          <div class="modal-title">${title}</div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        ${content}
+        ${footer?`<div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end;">${footer}</div>`:''}
+      </div>
+    </div>`;
+}
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+// =================== PANEL CONTENT ===================
+function getPanel(panel){
+  const role=currentRole;
+  if(panel==='dashboard') return getDashboard(role);
+  if(panel==='checkin') return getCheckin();
+  if(panel==='hazard-report') return getHazardReport();
+  if(panel==='tasks') return getTaskFeed();
+  if(panel==='worklog') return getWorklog();
+  if(panel==='profile') return getProfile();
+  if(panel==='milestones') return getMilestones();
+  if(panel==='workers') return getWorkers();
+  if(panel==='claims') return getClaims();
+  if(panel==='assign-tasks') return getAssignTasks();
+  if(panel==='compliance-packet') return getCompliancePacket();
+  if(panel==='schedule') return getSchedule();
+  if(panel==='ai-optimise') return getAIOptimise();
+  if(panel==='reassign') return getReassign();
+  if(panel==='handover') return getHandover();
+  if(panel==='analytics') return getAnalytics();
+  if(panel==='hazards') return getHazards();
+  if(panel==='zone-access') return getZoneAccess();
+  if(panel==='incidents') return getIncidents();
+  if(panel==='swms') return getSWMS();
+  if(panel==='deliveries') return getDeliveries();
+  if(panel==='vehicles') return getVehicles();
+  if(panel==='equipment') return getEquipment();
+  if(panel==='inspections') return getInspections();
+  if(panel==='defects') return getDefects();
+  if(panel==='compliance') return getCompliance();
+  if(panel==='review-packets') return getReviewPackets();
+  if(panel==='iot-alerts') return getIoTAlerts();
+  if(panel==='assets') return getAssets();
+  if(panel==='iot') return getIoT();
+  if(panel==='sched-maint') return getScheduleMaint();
+  if(panel==='templates') return getTemplates();
+  if(panel==='users') return getUsers();
+  if(panel==='audit') return getAudit();
+  if(panel==='integrations') return getIntegrations();
+  if(panel==='settings') return getSettings();
+  if(panel==='compliance') return getComplianceDocs();
+  if(panel==='safety-analytics') return getSafetyAnalytics();
+  if(panel==='asset-analytics') return getAssetAnalytics();
+  if(panel==='del-schedule') return getDeliveries();
+  if(panel==='log-report') return getLogReport();
+  if(panel==='audit-trail') return getAudit();
+  if(panel==='comp-packet') return getCompliancePacket();
+  return `<div class="card"><p style="color:var(--text3);">Panel ready.</p></div>`;
+}
+
+// =================== DASHBOARDS ===================
+function getDashboard(role){
+  if(role==='worker') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Tasks Today</div><div class="stat-value">6</div><div class="stat-sub">2 high priority</div></div>
+      <div class="stat-card"><div class="stat-label">Zone</div><div class="stat-value" style="font-size:20px;">B — Structural Steel</div><div class="stat-sub">GPS verified</div></div>
+      <div class="stat-card"><div class="stat-label">Credentials</div><div class="stat-value text-green" style="font-size:18px;">✓ Valid</div><div class="stat-sub">All verified · Expiry Jun 2027</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('checkin')">📍 Check In to Site</button>
+      <button class="btn btn-danger" onclick="loadPanel('hazard-report')">⚠️ Report Hazard</button>
+      <button class="btn btn-secondary" onclick="loadPanel('tasks')">📋 View Task Feed</button>
+      <button class="btn btn-secondary" onclick="loadPanel('worklog')">📤 Upload Work Log</button>
+    </div>
+    <div class="card">
+      <div class="flex items-center justify-between" style="margin-bottom:14px;">
+        <div class="flex items-center gap-2"><span style="font-size:15px;">📋</span><span class="font-500">Daily Task Feed</span></div>
+        <span class="badge badge-green">● Live</span>
+      </div>
+      ${[
+        {t:'Install steel beams Level 5 — Section C',s:'8:00 AM · High Priority',b:'in-progress'},
+        {t:'Weld connections at Grid Lines 4–7',s:'10:30 AM · High Priority',b:'pending'},
+        {t:'Assist crane lift — Column C5',s:'1:00 PM · Medium Priority',b:'pending'},
+        {t:'Safety toolbox talk attendance',s:'7:30 AM · Low Priority',b:'complete'},
+        {t:'Bolt torque verification — Level 4',s:'3:00 PM · Medium Priority',b:'pending'},
+        {t:'End-of-day site clean-up Zone B',s:'4:30 PM · Low Priority',b:'pending'}
+      ].map(i=>`<div class="list-item"><div><div class="list-item-title">${i.t}</div><div class="list-item-sub">${i.s}</div></div>
+        <span class="badge ${i.b==='complete'?'badge-green':i.b==='in-progress'?'badge-orange':'badge-gray'}">${i.b==='in-progress'?'In Progress':i.b==='complete'?'Complete':'Pending'}</span></div>`).join('')}
+    </div>`;
+
+  if(role==='supervisor') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Workers on Site</div><div class="stat-value">47</div><div class="stat-sub">3 pending check-in</div></div>
+      <div class="stat-card"><div class="stat-label">Milestones</div><div class="stat-value">12/18</div><div class="stat-sub">4 at-risk</div></div>
+      <div class="stat-card"><div class="stat-label">Open Hazards</div><div class="stat-value text-red">3</div><div class="stat-sub">2 critical</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('milestones')">🚩 Mark Milestone Ready</button>
+      <button class="btn btn-secondary" onclick="loadPanel('assign-tasks')">👥 Assign Tasks</button>
+      <button class="btn btn-secondary" onclick="loadPanel('claims')">💰 Progress Claim</button>
+      <button class="btn btn-secondary" onclick="loadPanel('compliance-packet')">📋 Compliance Packet</button>
+    </div>
+    <div class="card">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>🚩</span><span class="font-500">Milestone Status</span></div>
+      ${[
+        {n:'Level 1 Slab Pour',p:100,s:'complete'},
+        {n:'Level 2 Structural',p:100,s:'approved'},
+        {n:'Level 3 Structural',p:100,s:'approved'},
+        {n:'Level 4 Concrete',p:72,s:'in-progress'},
+        {n:'Level 5 Fit-Out',p:35,s:'at-risk'},
+        {n:'Electrical Rough-In',p:15,s:'delayed'}
+      ].map(m=>`<div class="list-item">
+        <div style="flex:1"><div class="list-item-title">${m.n}</div>
+        <div class="progress-bar" style="margin-top:6px;width:200px;"><div class="progress-fill" style="width:${m.p}%"></div></div></div>
+        <div style="text-align:right;margin-left:16px;"><div class="text-sm text-muted">${m.p}% complete</div>
+        <span class="badge ${m.s==='complete'||m.s==='approved'?'badge-green':m.s==='in-progress'?'badge-orange':m.s==='at-risk'?'badge-amber':'badge-red'}" style="margin-top:4px;">${m.s}</span></div></div>`).join('')}
+    </div>`;
+
+  if(role==='pm') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value">58%</div><div class="stat-sub text-green">On track</div></div>
+      <div class="stat-card"><div class="stat-label">Budget</div><div class="stat-value">$4.2M</div><div class="stat-sub">of $7.8M total</div></div>
+      <div class="stat-card"><div class="stat-label">Days Left</div><div class="stat-value">142</div><div class="stat-sub">Target: Oct 2026</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('schedule')">📅 Upload Schedule</button>
+      <button class="btn btn-secondary" onclick="loadPanel('ai-optimise')" style="background:var(--purple-dim);color:var(--purple);border-color:rgba(168,85,247,0.3);">⚡ AI Optimise Trade</button>
+      <button class="btn btn-secondary" onclick="loadPanel('reassign')">👥 Reassign Crew</button>
+      <button class="btn btn-secondary" onclick="loadPanel('handover')">📖 Handover Manual</button>
+    </div>
+    <div class="card">
+      <div class="flex items-center justify-between" style="margin-bottom:14px;">
+        <div class="flex items-center gap-2"><span>📅</span><span class="font-500">Master Schedule</span></div>
+        <span class="badge badge-green">Validated</span>
+      </div>
+      ${[
+        {n:'Foundation Works',d:'Jan–Mar 2026',s:'complete'},
+        {n:'Structural Frame',d:'Mar–Jun 2026',s:'active'},
+        {n:'Mechanical Rough-In',d:'May–Aug 2026',s:'flagged'},
+        {n:'Electrical Rough-In',d:'May–Aug 2026',s:'flagged'},
+        {n:'Facade & Glazing',d:'Jul–Oct 2026',s:'upcoming'},
+        {n:'Fit-Out',d:'Sep–Dec 2026',s:'upcoming'}
+      ].map(i=>`<div class="list-item"><div><div class="list-item-title">${i.n}</div><div class="list-item-sub">${i.d}</div></div>
+        <span class="badge ${i.s==='complete'?'badge-green':i.s==='active'?'badge-blue':i.s==='flagged'?'badge-amber':'badge-gray'}">${i.s}</span></div>`).join('')}
+      <div style="margin-top:10px;padding:10px;background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);font-size:12px;color:var(--amber);">⚠️ AI: Structural inspection delay will push Mechanical &amp; Electrical rough-ins back 5 days</div>
+    </div>`;
+
+  if(role==='safety') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Open Hazards</div><div class="stat-value text-red">5</div><div class="stat-sub">2 critical</div></div>
+      <div class="stat-card"><div class="stat-label">Restricted Zones</div><div class="stat-value text-amber">2</div><div class="stat-sub">Zones A, D</div></div>
+      <div class="stat-card"><div class="stat-label">Incidents</div><div class="stat-value">12</div><div class="stat-sub">This month</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-danger" onclick="loadPanel('hazards')">⚠️ Review Hazards</button>
+      <button class="btn btn-secondary" onclick="loadPanel('zone-access')" style="background:var(--amber-dim);color:var(--amber);border-color:rgba(245,158,11,0.3);">🔒 Restrict Zone</button>
+      <button class="btn btn-secondary" onclick="loadPanel('incidents')">📄 Incident Report</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex items-center justify-between" style="margin-bottom:12px;">
+        <div class="flex items-center gap-2"><span>📊</span><span class="font-500">Hazard State Machine</span></div>
+        <span class="badge badge-blue">Interactive</span>
+      </div>
+      <div class="state-machine" id="state-machine">
+        ${hazardStates.map((s,i)=>`<div class="state-node ${i===0?'active-state':''}" id="snode-${i}" onclick="setHazardState(${i})">${s.name}</div>`).join('')}
+      </div>
+      <div class="state-detail" id="state-detail">
+        <div class="state-detail-title">${hazardStates[0].name}</div>
+        <div class="state-detail-desc">${hazardStates[0].desc}</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-secondary btn-sm" onclick="prevHazardState()">← Prev</button>
+        <button class="btn btn-primary btn-sm" onclick="nextHazardState()">Next →</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>⚠️</span><span class="font-500">Active Hazards</span></div>
+      ${[
+        {id:'HZ-047',n:'Exposed rebar at slab edge',z:'Zone A',sev:'critical',st:'Under Mitigation'},
+        {id:'HZ-048',n:'Water near electrical panel',z:'Zone C',sev:'high',st:'Under Assessment'},
+        {id:'HZ-049',n:'Missing guardrails Level 5',z:'Zone B',sev:'medium',st:'Reported'},
+        {id:'HZ-050',n:'Chemical spill — paint bay',z:'Zone D',sev:'high',st:'Zone Cordoned'}
+      ].map(h=>`<div class="list-item">
+        <div><div class="list-item-title">${h.id}: ${h.n}</div><div class="list-item-sub">${h.z}</div></div>
+        <div class="flex items-center gap-2">
+          <span class="badge ${h.sev==='critical'?'badge-red':h.sev==='high'?'badge-orange':'badge-amber'}">${h.sev}</span>
+          <span class="badge badge-gray">${h.st}</span>
+        </div></div>`).join('')}
+    </div>`;
+
+  if(role==='logistics') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Deliveries Today</div><div class="stat-value">8</div><div class="stat-sub">3 en route</div></div>
+      <div class="stat-card"><div class="stat-label">Equipment</div><div class="stat-value">5</div><div class="stat-sub">2 cranes, 3 hoists</div></div>
+      <div class="stat-card"><div class="stat-label">Next Arrival</div><div class="stat-value" style="font-size:20px;">11:30</div><div class="stat-sub">Concrete Bay 2</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('deliveries')">📦 Book Delivery Slot</button>
+      <button class="btn btn-secondary" onclick="loadPanel('vehicles')">🚛 Track Vehicles</button>
+      <button class="btn btn-secondary" onclick="loadPanel('equipment')">🔧 Equipment Booking</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>📅</span><span class="font-500">Delivery Schedule</span></div>
+      ${[
+        {t:'08:00',n:'Steel 12T — BlueScope',s:'delivered'},
+        {t:'09:30',n:'Concrete — Hanson',s:'delivered'},
+        {t:'11:30',n:'Concrete Bay 2 — Boral',s:'en-route'},
+        {t:'13:00',n:'Glass Panels — Viridian',s:'scheduled'},
+        {t:'15:00',n:'Plumbing — Reece',s:'scheduled'}
+      ].map(d=>`<div class="list-item">
+        <div><div class="list-item-title">${d.t} — ${d.n}</div></div>
+        <div class="flex items-center gap-2">
+          <span class="badge ${d.s==='delivered'?'badge-green':d.s==='en-route'?'badge-orange':'badge-gray'}">${d.s}</span>
+          ${d.s!=='delivered'?`<button class="btn btn-secondary btn-sm" onclick="toast('⏰ Delivery postponed','info')">Postpone</button><button class="btn btn-success btn-sm" onclick="toast('🚀 Delivery accelerated','success')">Accelerate</button>`:''}
+        </div></div>`).join('')}
+    </div>`;
+
+  if(role==='inspector') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Pending Inspections</div><div class="stat-value">4</div></div>
+      <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value text-green">18</div><div class="stat-sub">This month</div></div>
+      <div class="stat-card"><div class="stat-label">Open Defects</div><div class="stat-value text-red">3</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('inspections')">🔍 Request Inspection</button>
+      <button class="btn btn-danger" onclick="openDefectModal()">❌ Create Defect Ticket</button>
+      <button class="btn btn-secondary" onclick="loadPanel('compliance')">📋 Compliance</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>🔍</span><span class="font-500">Inspection Queue</span></div>
+      ${[
+        {id:'INS-031',n:'Level 3 Structural',t:'Government',d:'30 May',s:'pending'},
+        {id:'INS-032',n:'Level 4 Concrete',t:'Private Surveyor',d:'2 Jun',s:'scheduled'},
+        {id:'INS-033',n:'Electrical Zone C',t:'Government',d:'TBD',s:'awaiting-packet'},
+        {id:'INS-034',n:'Fire Safety',t:'Private Surveyor',d:'TBD',s:'not-ready'}
+      ].map(i=>`<div class="list-item">
+        <div><div class="list-item-title">${i.id}: ${i.n}</div><div class="list-item-sub">${i.t} · ${i.d}</div></div>
+        <span class="badge ${i.s==='pending'?'badge-amber':i.s==='scheduled'?'badge-blue':i.s==='awaiting-packet'?'badge-purple':'badge-gray'}">${i.s.replace('-',' ')}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>❌</span><span class="font-500">Defect Tickets</span></div>
+      ${[
+        {id:'DEF-012',n:'Column C5 — Concrete cover insufficient',sub:'ABC Concrete',hold:true,st:'In Rework'},
+        {id:'DEF-013',n:'Beam R7 — Weld defect',sub:'SteelCo',hold:false,st:'Open'}
+      ].map(d=>`<div class="list-item">
+        <div><div class="list-item-title">${d.id}: ${d.n}</div><div class="list-item-sub">${d.sub}</div></div>
+        <div class="flex items-center gap-2">${d.hold?`<span class="badge badge-red">Active Hold</span>`:''}<span class="badge badge-amber">${d.st}</span></div></div>`).join('')}
+    </div>`;
+
+  if(role==='maintenance') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Total Assets</div><div class="stat-value">34</div></div>
+      <div class="stat-card"><div class="stat-label">Active Alerts</div><div class="stat-value text-red">3</div><div class="stat-sub">1 critical</div></div>
+      <div class="stat-card"><div class="stat-label">IoT Sensors</div><div class="stat-value text-green">128</div><div class="stat-sub">All online</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('sched-maint')">📅 Schedule Maintenance</button>
+      <button class="btn btn-secondary" onclick="loadPanel('assets')">🔩 Asset Registry</button>
+      <button class="btn btn-secondary" onclick="loadPanel('iot')">📡 IoT Telemetry</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>🔩</span><span class="font-500">Living Ledger — Assets</span></div>
+      ${[
+        {id:'TC-01',n:'Tower Crane',m:'Liebherr 280',h:'5,120 hrs',s:'operational'},
+        {id:'MC-03',n:'Mobile Crane',m:'Tadano GR-800',h:'3,247 hrs',s:'alert'},
+        {id:'CP-02',n:'Concrete Pump',m:'Putzmeister 42M',h:'2,890 hrs',s:'warning'},
+        {id:'HT-01',n:'Hoist',m:'Alimak SC65',h:'1,450 hrs',s:'operational'},
+        {id:'EX-02',n:'Excavator',m:'Cat 320',h:'4,200 hrs',s:'operational'}
+      ].map(a=>`<div class="list-item">
+        <div><div class="list-item-title">${a.n} #${a.id}</div><div class="list-item-sub">${a.m} · ${a.h}</div></div>
+        <span class="badge ${a.s==='operational'?'badge-green':a.s==='alert'?'badge-red':'badge-amber'}">${a.s}</span></div>`).join('')}
+    </div>`;
+
+  if(role==='subcontractor') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">My Tasks Today</div><div class="stat-value">4</div><div class="stat-sub">1 high priority</div></div>
+      <div class="stat-card"><div class="stat-label">Active Claim</div><div class="stat-value">$42,500</div><div class="stat-sub">PC-031 pending</div></div>
+      <div class="stat-card"><div class="stat-label">Credentials</div><div class="stat-value text-green" style="font-size:18px;">✓ Valid</div><div class="stat-sub">All verified</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('checkin')">📍 Check In to Site</button>
+      <button class="btn btn-danger" onclick="loadPanel('hazard-report')">⚠️ Report Hazard</button>
+      <button class="btn btn-secondary" onclick="loadPanel('claims')">💰 Submit Progress Claim</button>
+      <button class="btn btn-secondary" onclick="loadPanel('worklog')">📤 Upload Work Log</button>
+    </div>
+    <div class="card">
+      <div class="flex items-center justify-between" style="margin-bottom:14px;">
+        <div class="flex items-center gap-2"><span>📋</span><span class="font-500">My Task Feed</span></div>
+        <span class="badge badge-green">● Live</span>
+      </div>
+      ${[
+        {t:'Install electrical conduit — Level 4 Zone C',s:'8:00 AM · High Priority',b:'in-progress'},
+        {t:'Cable tray installation — Grid C4–C8',s:'11:00 AM · Medium Priority',b:'pending'},
+        {t:'Inspect switchboard connections',s:'2:00 PM · Medium Priority',b:'pending'},
+        {t:'Safety induction refresher attendance',s:'7:30 AM · Low Priority',b:'complete'}
+      ].map(i=>`<div class="list-item"><div><div class="list-item-title">${i.t}</div><div class="list-item-sub">${i.s}</div></div>
+        <span class="badge ${i.b==='complete'?'badge-green':i.b==='in-progress'?'badge-orange':'badge-gray'}">${i.b==='in-progress'?'In Progress':i.b==='complete'?'Complete':'Pending'}</span></div>`).join('')}
+    </div>`;
+
+  if(role==='facility') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Handover Progress</div><div class="stat-value">57%</div><div class="stat-sub">8 of 14 sections</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Documents</div><div class="stat-value text-amber">6</div><div class="stat-sub">Awaiting upload</div></div>
+      <div class="stat-card"><div class="stat-label">Assets Registered</div><div class="stat-value">34</div><div class="stat-sub">Living Ledger</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('handover')">📖 View Handover Manual</button>
+      <button class="btn btn-secondary" onclick="loadPanel('assets')">🔩 Asset Register</button>
+      <button class="btn btn-secondary" onclick="loadPanel('compliance')">📋 Compliance Docs</button>
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">📖 Digital Handover Manual Status</div>
+      ${[
+        {s:'As-Built Drawings (Floors 1–3)',ok:true},
+        {s:'O&M Manuals — HVAC, Lifts',ok:true},
+        {s:'Warranties — Steel, Concrete, Glazing',ok:true},
+        {s:'Compliance Certificates — Structural',ok:true},
+        {s:'Defect Register — 3 open items',ok:false},
+        {s:'Facility Briefing — not scheduled',ok:false}
+      ].map(s=>`<div class="list-item"><div class="list-item-title">${s.s}</div>
+        <span class="badge ${s.ok?'badge-green':'badge-amber'}">${s.ok?'Complete':'Pending'}</span></div>`).join('')}
+    </div>`;
+
+  if(role==='admin') return `
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value">186</div><div class="stat-sub">12 pending approval</div></div>
+      <div class="stat-card"><div class="stat-label">Security</div><div class="stat-value text-green" style="font-size:18px;">SOC2</div><div class="stat-sub">Compliant · ACSC</div></div>
+      <div class="stat-card"><div class="stat-label">Audit Logs</div><div class="stat-value">2,847</div><div class="stat-sub">Last 30 days</div></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="loadPanel('templates')">📄 Compliance Templates</button>
+      <button class="btn btn-secondary" onclick="loadPanel('users')">👥 User Accounts</button>
+      <button class="btn btn-secondary" onclick="loadPanel('audit')">🔐 Audit Logs</button>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>📄</span><span class="font-500">Compliance Templates</span></div>
+      ${[
+        {n:'Safety Incident Report',v:'v3.2',s:'active'},
+        {n:'Structural Inspection Checklist',v:'v2.8',s:'active'},
+        {n:'Concrete Strength Test',v:'v1.5',s:'active'},
+        {n:'Confined Space Entry Permit',v:'v2.1',s:'active'},
+        {n:'Hot Work Permit',v:'v1.9',s:'review-due'}
+      ].map(t=>`<div class="list-item">
+        <div><div class="list-item-title">${t.n}</div><div class="list-item-sub">${t.v}</div></div>
+        <span class="badge ${t.s==='active'?'badge-green':'badge-amber'}">${t.s}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="flex items-center gap-2" style="margin-bottom:14px;"><span>🔐</span><span class="font-500">Recent Audit Logs</span></div>
+      ${[
+        {u:'Admin Smith',a:'APPROVE',d:'Profile #P-189',t:'09:14'},
+        {u:'System',a:'AUTO-ALERT',d:'Hazard #HZ-048',t:'08:52'},
+        {u:'PM Johnson',a:'UPLOAD',d:'Schedule v4.2',t:'08:30'},
+        {u:'System',a:'PAYMENT-HOLD',d:'Defect #DEF-012',t:'17:01 (prev)'}
+      ].map(l=>`<div class="list-item">
+        <div><div class="list-item-title">${l.u} → <span class="mono text-orange">${l.a}</span></div><div class="list-item-sub">${l.t} · ${l.d}</div></div>
+      </div>`).join('')}
+      <div class="divider"></div>
+      <div class="flex items-center gap-2" style="margin-bottom:10px;"><span class="font-500">Pending Verifications</span></div>
+      ${[
+        {n:'Sarah Chen',r:'Electrician — PowerGrid'},
+        {n:'Marco Rossi',r:'Plumber — AquaFlow'},
+        {n:'Priya Sharma',r:'Safety Officer — SafeWork'}
+      ].map(u=>`<div class="list-item">
+        <div><div class="list-item-title">${u.n}</div><div class="list-item-sub">${u.r}</div></div>
+        <div class="flex gap-2"><button class="btn btn-success btn-sm" onclick="toast('✅ ${u.n} approved','success')">Approve</button><button class="btn btn-danger btn-sm" onclick="toast('❌ ${u.n} rejected','error')">Reject</button></div></div>`).join('')}
+    </div>`;
+
+  return '<div class="card"><p class="text-muted">Dashboard</p></div>';
+}
+
+// =================== CHECK IN FLOW ===================
+function getCheckin(){
+  return `
+    <div class="card" style="max-width:560px;margin:0 auto;">
+      <div class="flex items-center justify-between" style="margin-bottom:20px;">
+        <div><div class="font-500" style="font-size:15px;">📍 Check In to Site</div><div class="text-sm text-muted">GPS geofencing · Digital Passport verification</div></div>
+        <span class="badge badge-orange" id="checkin-status-badge">Step 1 of 4</span>
+      </div>
+      <div id="checkin-flow">
+        <div id="ci-step-0">
+          <div class="checkin-step">
+            <div class="checkin-icon gps-pulse">📡</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Acquiring GPS Location</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:20px;">Verifying you are within site geofence boundary</div>
+            <div class="gps-map" style="margin-bottom:20px;">
+              <div class="gps-grid"></div>
+              <div class="gps-zone" style="left:20%;top:15%;right:20%;bottom:15%;"></div>
+              <div class="gps-marker" style="left:48%;top:45%;"></div>
+              <div style="position:absolute;top:8px;left:10px;font-size:10px;color:var(--green);font-family:var(--mono);">GPS: -37.8136, 144.9631</div>
+              <div style="position:absolute;bottom:8px;right:10px;font-size:10px;color:var(--green);">✓ Inside geofence</div>
+            </div>
+            <div style="background:var(--green-dim);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--green);margin-bottom:16px;">✓ Location confirmed: Melbourne CBD Tower · Within approved geofence (50m radius)</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="nextCheckinStep()">Confirm Location →</button>
+          </div>
+        </div>
+        <div id="ci-step-1" class="hidden">
+          <div class="checkin-step">
+            <div class="checkin-icon">🏗️</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Select Site Zone</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:16px;">Select the zone you are entering today</div>
+            <div class="zone-grid" id="zone-grid">
+              ${[
+                {z:'Zone A',t:'Foundation & Basement'},
+                {z:'Zone B',t:'Structural Steel'},
+                {z:'Zone C',t:'Electrical & Plumbing'},
+                {z:'Zone D',t:'Concrete Works'},
+                {z:'Zone E',t:'Facade & Glazing'},
+                {z:'Zone F',t:'Fit-Out & Finishes'}
+              ].map((z,i)=>`<div class="zone-btn ${i===1?'selected':''}" id="zb-${i}" onclick="selectZone(${i},'${z.z}')"><div class="zone-btn-name">${z.z}</div><div class="zone-btn-type">${z.t}</div></div>`).join('')}
+            </div>
+            <div id="zone-warning" style="background:var(--red-dim);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--red);margin-bottom:12px;display:none;">⛔ Zone A is currently restricted. Contact Safety Officer before entry.</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="nextCheckinStep()">Confirm Zone →</button>
+          </div>
+        </div>
+        <div id="ci-step-2" class="hidden">
+          <div class="checkin-step">
+            <div class="checkin-icon">🪪</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Credential Verification</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:16px;">System is verifying your Digital Passport</div>
+            ${[
+              {n:'White Card',v:'NSW-WC-2021-048392',ok:true},
+              {n:'High Risk Work License',v:'HRWL-NSW-CR-77291',ok:true},
+              {n:'Site Induction',v:'Melbourne CBD Tower · 10 Mar 2026',ok:true},
+              {n:'Zone B Authorisation',v:'Structural Steel — Active',ok:true}
+            ].map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;">
+              <div><div style="font-size:12px;font-weight:500;">${c.n}</div><div style="font-size:11px;color:var(--text3);">${c.v}</div></div>
+              <span class="badge ${c.ok?'badge-green':'badge-red'}">${c.ok?'✓ Valid':'✗ Expired'}</span></div>`).join('')}
+            <div style="background:var(--green-dim);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--green);margin:12px 0;">✓ All credentials verified. Access approved for Zone B.</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="nextCheckinStep()">Proceed to Check-In →</button>
+          </div>
+        </div>
+        <div id="ci-step-3" class="hidden">
+          <div class="checkin-step">
+            <div class="checkin-icon">✅</div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Check-In Confirmed</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:16px;">Attendance recorded · Task feed loaded</div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+                <div><span class="text-muted">Worker:</span> Alex Thompson</div>
+                <div><span class="text-muted">Zone:</span> B — Structural Steel</div>
+                <div><span class="text-muted">Check-in:</span> <span class="mono text-green">${new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})}</span></div>
+                <div><span class="text-muted">Date:</span> ${new Date().toLocaleDateString('en-AU')}</div>
+                <div><span class="text-muted">Site:</span> Melbourne CBD Tower</div>
+                <div><span class="text-muted">Record ID:</span> <span class="mono text-orange">CHK-${Math.floor(Math.random()*9000+1000)}</span></div>
+              </div>
+            </div>
+            <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--blue);margin-bottom:16px;">ℹ️ 6 tasks loaded in your task feed. 2 high priority tasks scheduled for today.</div>
+            <button class="btn btn-primary btn-lg w-full" onclick="loadPanel('tasks')">View Task Feed →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function nextCheckinStep(){
+  const steps=['ci-step-0','ci-step-1','ci-step-2','ci-step-3'];
+  const labels=['Step 1 of 4','Step 2 of 4','Step 3 of 4','Checked In ✓'];
+  let current=0;
+  steps.forEach((s,i)=>{if(!document.getElementById(s).classList.contains('hidden'))current=i;});
+  if(current<3){
+    document.getElementById(steps[current]).classList.add('hidden');
+    document.getElementById(steps[current+1]).classList.remove('hidden');
+    const badge=document.getElementById('checkin-status-badge');
+    if(badge)badge.textContent=labels[current+1];
+    if(current+1===3)toast('✅ Check-in confirmed! Welcome to Melbourne CBD Tower','success');
+  }
+}
+
+function selectZone(idx,name){
+  document.querySelectorAll('.zone-btn').forEach((el,i)=>{el.classList.toggle('selected',i===idx);});
+  if(idx===0){document.getElementById('zone-warning').style.display='block';}
+  else{document.getElementById('zone-warning').style.display='none';}
+}
+
+// =================== HAZARD REPORT ===================
+function getHazardReport(){
+  return `
+    <div style="max-width:600px;margin:0 auto;">
+      <div class="card" style="margin-bottom:16px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px;">⚠️ Report a Site Hazard</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:20px;">Report will be sent immediately to Safety Officer · Matches Activity Diagram flow</div>
+        <div class="form-group"><label>Hazard Type</label>
+          <select><option>Physical Hazard (fall, struck-by)</option><option>Chemical / Spill</option><option>Electrical</option><option>Structural</option><option>Fire Risk</option><option>Confined Space</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Location on Site</label>
+          <select><option>Zone A — Foundation & Basement</option><option>Zone B — Structural Steel</option><option>Zone C — Electrical & Plumbing</option><option>Zone D — Concrete Works</option><option>Zone E — Facade</option></select>
+        </div>
+        <div class="form-group"><label>GPS Coordinates (auto-detected)</label>
+          <input type="text" value="-37.8136, 144.9631 · Zone B Level 5" readonly style="color:var(--green);">
+        </div>
+        <div class="form-group"><label>Severity Assessment</label>
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            ${['Low','Medium','High','Critical'].map((s,i)=>`<button class="btn btn-sm ${i===2?'btn-danger':'btn-secondary'}" id="sev-${s.toLowerCase()}" onclick="selectSeverity('${s.toLowerCase()}')">${s}</button>`).join('')}
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label>
+          <textarea rows="3" placeholder="Describe the hazard in detail...">Exposed rebar protruding from formwork at slab edge, Level 5 Zone B. No barriers in place. Workers present in adjacent area.</textarea>
+        </div>
+        <div class="form-group"><label>Geo-Tagged Photo Evidence</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;">
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:var(--text3);" onclick="toast('📸 Photo attached: hazard_001.jpg','success')">📷<br>Add Photo</div>
+            <div style="background:var(--bg3);border:1px solid var(--green);border-radius:var(--radius);height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--green);">✓ hazard_001.jpg<br><span style="font-size:9px;color:var(--text3);">GPS tagged</span></div>
+            <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:var(--text3);" onclick="toast('📸 Photo attached: hazard_002.jpg','success')">📷<br>Add Photo</div>
+          </div>
+        </div>
+        <div class="form-group"><label>Immediate Actions Taken</label>
+          <textarea rows="2" placeholder="Describe any immediate steps you took...">Verbally warned nearby workers. Supervisor notified verbally.</textarea>
+        </div>
+        <div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--amber);margin-bottom:16px;">⚡ On submission: Safety Officer will be notified instantly · Hazard will be highlighted on 3D Digital Twin · Incident report auto-generated</div>
+        <button class="btn btn-danger btn-lg w-full" onclick="submitHazard()">⚠️ Submit Hazard Report</button>
+      </div>
+    </div>`;
+}
+
+function selectSeverity(sev){
+  ['low','medium','high','critical'].forEach(s=>{
+    const btn=document.getElementById('sev-'+s);
+    if(btn)btn.className='btn btn-sm '+(s===sev?'btn-danger':'btn-secondary');
+  });
+}
+
+function submitHazard(){
+  openModal('⚠️ Hazard Report Submitted',`
+    <div style="text-align:center;padding:10px 0;">
+      <div style="font-size:36px;margin-bottom:12px;">✅</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Report Successfully Submitted</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:20px;">Hazard ID: <span class="mono text-orange">HZ-${Math.floor(Math.random()*900+100)}</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="list-item" style="background:var(--bg3);border-radius:var(--radius);">
+        <div class="list-item-title">✅ Safety Officer notified</div><span class="badge badge-green">Done</span></div>
+      <div class="list-item" style="background:var(--bg3);border-radius:var(--radius);">
+        <div class="list-item-title">✅ Zone highlighted on Digital Twin</div><span class="badge badge-green">Done</span></div>
+      <div class="list-item" style="background:var(--bg3);border-radius:var(--radius);">
+        <div class="list-item-title">✅ Incident report auto-generated</div><span class="badge badge-green">Done</span></div>
+      <div class="list-item" style="background:var(--bg3);border-radius:var(--radius);">
+        <div class="list-item-title">⏳ Severity assessment pending</div><span class="badge badge-amber">Pending</span></div>
+    </div>`,
+    `<button class="btn btn-primary" onclick="closeModal();loadPanel('dashboard')">Back to Dashboard</button>`);
+}
+
+// =================== HAZARD STATE MACHINE ===================
+function setHazardState(idx){
+  hazardState=idx;
+  document.querySelectorAll('.state-node').forEach((n,i)=>{
+    n.className='state-node'+(i<idx?' done-state':i===idx?' active-state':'');
+  });
+  const detail=document.getElementById('state-detail');
+  if(detail)detail.innerHTML=`<div class="state-detail-title">${hazardStates[idx].name}</div><div class="state-detail-desc">${hazardStates[idx].desc}</div>`;
+}
+function nextHazardState(){if(hazardState<hazardStates.length-1)setHazardState(hazardState+1);}
+function prevHazardState(){if(hazardState>0)setHazardState(hazardState-1);}
+
+// =================== TASK FEED ===================
+function getTaskFeed(){
+  return `
+    <div class="flex items-center justify-between" style="margin-bottom:16px;">
+      <div class="font-500" style="font-size:15px;">📋 Daily Task Feed</div>
+      <div class="flex gap-2">
+        <select style="width:auto;font-size:12px;padding:5px 10px;"><option>All Tasks</option><option>High Priority</option><option>In Progress</option></select>
+        <span class="badge badge-green">● Live</span>
+      </div>
+    </div>
+    <div class="card">
+      ${[
+        {id:'T-001',t:'Install steel beams Level 5 — Section C',s:'8:00 AM',p:'high',st:'in-progress',zone:'Zone B',est:'4h'},
+        {id:'T-002',t:'Weld connections at Grid Lines 4–7',s:'10:30 AM',p:'high',st:'pending',zone:'Zone B',est:'2h'},
+        {id:'T-003',t:'Assist crane lift — Column C5',s:'1:00 PM',p:'medium',st:'pending',zone:'Zone B',est:'1.5h'},
+        {id:'T-004',t:'Safety toolbox talk attendance',s:'7:30 AM',p:'low',st:'complete',zone:'Site Office',est:'30m'},
+        {id:'T-005',t:'Bolt torque verification — Level 4',s:'3:00 PM',p:'medium',st:'pending',zone:'Zone B',est:'1h'},
+        {id:'T-006',t:'End-of-day site clean-up Zone B',s:'4:30 PM',p:'low',st:'pending',zone:'Zone B',est:'30m'}
+      ].map(t=>`<div class="list-item">
+        <div style="flex:1">
+          <div class="list-item-title">${t.t} <span class="mono text-dim" style="font-size:10px;">${t.id}</span></div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <span style="font-size:11px;color:var(--text3);">🕐 ${t.s}</span>
+            <span style="font-size:11px;color:var(--text3);">📍 ${t.zone}</span>
+            <span style="font-size:11px;color:var(--text3);">⏱ ${t.est}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="badge ${t.p==='high'?'badge-red':t.p==='medium'?'badge-amber':'badge-gray'}">${t.p}</span>
+          <span class="badge ${t.st==='complete'?'badge-green':t.st==='in-progress'?'badge-orange':'badge-gray'}">${t.st}</span>
+          ${t.st!=='complete'?`<button class="btn btn-secondary btn-sm" onclick="toast('Task updated ✓','success')">Update</button>`:''}
+        </div></div>`).join('')}
+    </div>`;
+}
+
+// =================== OTHER PANELS ===================
+function getWorklog(){
+  return `<div class="card" style="max-width:520px;margin:0 auto;">
+    <div class="font-500" style="font-size:15px;margin-bottom:4px;">📤 Upload Work Log</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:20px;">Document completed work for milestone tracking and payment claims</div>
+    <div class="form-group"><label>Date</label><input type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Hours Worked</label><input type="number" value="8" min="1" max="12"></div>
+    <div class="form-group"><label>Tasks Completed</label>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+        ${['T-001: Install steel beams Level 5 — Section C','T-004: Safety toolbox talk attendance'].map(t=>`<label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" checked style="width:auto;"> ${t}</label>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Work Notes</label><textarea rows="3" placeholder="Describe completed work...">Installed 8 steel beams on Level 5 Section C. All bolted connections verified by supervisor. Safety toolbox attended at 7:30 AM.</textarea></div>
+    <div style="background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;margin-bottom:16px;" onclick="toast('📎 Work evidence photos attached','success')">
+      <div style="font-size:24px;margin-bottom:6px;">📷</div>
+      <div style="font-size:12px;color:var(--text3);">Upload work evidence photos</div>
+    </div>
+    <button class="btn btn-primary w-full btn-lg" onclick="toast('✅ Work log submitted for supervisor review','success')">Submit Work Log</button>
+  </div>`;
+}
+
+function getProfile(){
+  return `<div class="card" style="max-width:520px;margin:0 auto;">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+      <div style="width:60px;height:60px;border-radius:50%;background:var(--orange-dim);border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--orange);">AT</div>
+      <div>
+        <div style="font-size:17px;font-weight:600;">Alex Thompson</div>
+        <div style="font-size:12px;color:var(--text3);">Site Worker · SteelCo Pty Ltd</div>
+        <span class="badge badge-green" style="margin-top:4px;">✓ Verified</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid-2" style="margin-bottom:16px;gap:10px;">
+      ${[['Email','alex@urbanbuild.com.au'],['Phone','+61 412 345 678'],['Trade','Structural Steel'],['ABN','12 345 678 901'],['White Card','NSW-WC-2021-048392'],['Expiry','15 Jun 2027'],['Emergency','Jane Thompson'],['Zone Auth','B, C, E']].map(([l,v])=>`<div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;">${l}</div><div style="font-size:13px;margin-top:2px;">${v}</div></div>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <div class="font-500" style="margin-bottom:12px;">Credentials & Licenses</div>
+    ${[
+      {n:'White Card',d:'NSW-WC-2021-048392',e:'Jun 2027',ok:true},
+      {n:'High Risk Work License',d:'HRWL-NSW-CR-77291',e:'Nov 2026',ok:true},
+      {n:'Working at Heights',d:'WAH-NSW-2024-0391',e:'Mar 2026',ok:false}
+    ].map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;">
+      <div><div style="font-size:12px;font-weight:500;">${c.n}</div><div style="font-size:11px;color:var(--text3);">${c.d} · Expiry: ${c.e}</div></div>
+      <span class="badge ${c.ok?'badge-green':'badge-red'}">${c.ok?'Valid':'Expired'}</span></div>`).join('')}
+    <button class="btn btn-secondary w-full" style="margin-top:12px;" onclick="toast('✏️ Profile update form opened','info')">✏️ Update Profile</button>
+  </div>`;
+}
+
+function getMilestones(){
+  return `
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="openMilestoneModal()">🚩 Mark Milestone Ready</button>
+      <button class="btn btn-secondary" onclick="toast('📋 Tasks assigned','success')">👥 Assign Tasks</button>
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">All Milestones</div>
+      ${[
+        {n:'Level 1 Slab Pour',p:100,s:'approved',tasks:8,date:'Feb 2026'},
+        {n:'Level 2 Structural',p:100,s:'approved',tasks:12,date:'Mar 2026'},
+        {n:'Level 3 Structural',p:100,s:'complete',tasks:14,date:'Apr 2026'},
+        {n:'Level 4 Concrete',p:72,s:'in-progress',tasks:16,date:'Jun 2026'},
+        {n:'Level 5 Fit-Out',p:35,s:'at-risk',tasks:20,date:'Aug 2026'},
+        {n:'Electrical Rough-In',p:15,s:'delayed',tasks:10,date:'TBD'},
+        {n:'Facade & Glazing',p:0,s:'upcoming',tasks:18,date:'Oct 2026'},
+        {n:'Final Fit-Out',p:0,s:'upcoming',tasks:24,date:'Dec 2026'}
+      ].map(m=>`<div class="list-item">
+        <div style="flex:1">
+          <div class="list-item-title">${m.n}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+            <div class="progress-bar" style="width:120px;"><div class="progress-fill" style="width:${m.p}%"></div></div>
+            <span style="font-size:11px;color:var(--text3);">${m.p}% · ${m.tasks} tasks · ${m.date}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="badge ${m.s==='approved'||m.s==='complete'?'badge-green':m.s==='in-progress'?'badge-orange':m.s==='at-risk'?'badge-amber':m.s==='delayed'?'badge-red':'badge-gray'}">${m.s}</span>
+          ${m.s==='in-progress'?`<button class="btn btn-primary btn-sm" onclick="openMilestoneModal()">Mark Ready</button>`:''}
+        </div></div>`).join('')}
+    </div>`;
+}
+
+function openMilestoneModal(){
+  openModal('🚩 Mark Milestone Ready — Level 4 Concrete',`
+    <div style="font-size:13px;color:var(--text3);margin-bottom:16px;">Complete the checklist before sending for inspection</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+      ${['All tasks marked complete','Quality walkthrough done','BIM snapshot uploaded','Material test results attached','Site photos geo-tagged'].map((item,i)=>`<label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:13px;color:var(--text);cursor:pointer;"><input type="checkbox" ${i<3?'checked':''} style="width:auto;"> ${item}</label>`).join('')}
+    </div>
+    <div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--amber);">⚠️ 2 checklist items incomplete. Complete all items before marking ready.</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('✅ Milestone marked ready — Compliance packet generating...','success')">Mark Ready → Send Inspection</button>`);
+}
+
+function getClaims(){
+  return `
+    <div class="action-row"><button class="btn btn-primary" onclick="openClaimModal()">💰 New Progress Claim</button></div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">Progress Claims</div>
+      ${[
+        {id:'PC-028',n:'Level 1 Slab Pour',amt:'$285,000',st:'paid',date:'Mar 2026'},
+        {id:'PC-029',n:'Level 2 Structural',amt:'$420,000',st:'paid',date:'Apr 2026'},
+        {id:'PC-030',n:'Level 3 Structural',amt:'$415,000',st:'approved',date:'May 2026'},
+        {id:'PC-031',n:'Level 4 Concrete (partial)',amt:'$198,500',st:'pending',date:'Jun 2026'},
+        {id:'PC-032',n:'DEF-012 hold — ABC Concrete',amt:'$42,000',st:'hold',date:'—'}
+      ].map(c=>`<div class="list-item">
+        <div><div class="list-item-title">${c.id}: ${c.n}</div><div class="list-item-sub">${c.date}</div></div>
+        <div class="flex items-center gap-2">
+          <span style="font-size:13px;font-weight:500;font-family:var(--mono);">${c.amt}</span>
+          <span class="badge ${c.st==='paid'?'badge-green':c.st==='approved'?'badge-blue':c.st==='pending'?'badge-amber':'badge-red'}">${c.st}</span>
+        </div></div>`).join('')}
+    </div>`;
+}
+
+function openClaimModal(){
+  openModal('💰 New Progress Claim',`
+    <div class="form-group"><label>Linked Milestone</label>
+      <select><option>Level 4 Concrete — 72% complete</option><option>Electrical Rough-In — 15% complete</option></select></div>
+    <div class="form-group"><label>Claim Amount (AUD)</label><input type="number" placeholder="0.00" value="198500"></div>
+    <div class="form-group"><label>Work Description</label><textarea rows="2">Concrete structural works Level 4 — 72% milestone completion, verified by supervisor Jordan Lee on 3 Jun 2026.</textarea></div>
+    <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--blue);">ℹ️ On submission: Milestone completion will be auto-verified. Claim will be sent to ERP/Accounting system for payment processing.</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('✅ Progress claim PC-031 submitted — ERP notified','success')">Submit Claim →</button>`);
+}
+
+function getAssignTasks(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:16px;">👥 Assign Tasks to Workers</div>
+    <div class="form-group"><label>Select Worker</label>
+      <select><option>Alex Thompson — Structural Steel</option><option>Marco Rossi — Plumbing</option><option>Sarah Chen — Electrical</option></select></div>
+    <div class="form-group"><label>Assign Task</label>
+      <select><option>T-002: Weld connections Grid Lines 4–7</option><option>T-005: Bolt torque verification Level 4</option></select></div>
+    <div class="form-group"><label>Priority</label>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn btn-danger btn-sm">High</button><button class="btn btn-secondary btn-sm">Medium</button><button class="btn btn-secondary btn-sm">Low</button>
+      </div></div>
+    <div class="form-group"><label>Scheduled Time</label><input type="time" value="10:30"></div>
+    <div class="form-group"><label>Notes for Worker</label><textarea rows="2" placeholder="Special instructions...">Ensure safety harness worn at all times. Check torque specs against BIM drawing LVL4-STRUCT-007.</textarea></div>
+    <button class="btn btn-primary" onclick="toast('✅ Task assigned and worker notified','success')">Assign Task →</button>
+  </div>`;
+}
+
+function getCompliancePacket(){
+  return `<div class="card" style="max-width:560px;">
+    <div class="font-500" style="font-size:15px;margin-bottom:4px;">📋 Digital Compliance Packet</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;">Auto-compiled for Level 3 Structural — Ready for Inspector</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;background:var(--green-dim);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:10px;">
+      <span style="font-size:12px;color:var(--green);">✓ Packet complete — ready for submission</span>
+      <span class="badge badge-green">7/7 documents</span>
+    </div>
+    ${[
+      {icon:'📄',n:'Structural Inspection Checklist v2.8',m:'Completed 28 Apr 2026'},
+      {icon:'📸',n:'Geo-tagged Site Photos (14 images)',m:'GPS verified · Level 3'},
+      {icon:'🔬',n:'Concrete Strength Test Results — Lab #CL-2803',m:'28 MPa · Pass'},
+      {icon:'📐',n:'BIM Snapshot — Level3-Structural-Final.ifc',m:'Revit 2024 · AS ISO 19650'},
+      {icon:'✍️',n:'Digital Signature — Jordan Lee (Supervisor)',m:'Signed 2 May 2026'},
+      {icon:'📋',n:'SWMS — Working at Heights Permit',m:'Valid · Expires Aug 2026'},
+      {icon:'🏛️',n:'Material Certificates — BlueScope Steel',m:'AS/NZS 3678 · Compliant'}
+    ].map(d=>`<div class="compliance-doc"><div class="doc-icon">${d.icon}</div><div style="flex:1"><div class="doc-name">${d.n}</div><div class="doc-meta">${d.m}</div></div><span class="badge badge-green">✓</span></div>`).join('')}
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn btn-primary" onclick="toast('📨 Compliance packet dispatched to Inspector','success')">Send to Inspector →</button>
+      <button class="btn btn-secondary" onclick="toast('📥 Packet downloaded','info')">Download PDF</button>
+    </div>
+  </div>`;
+}
+
+function getSchedule(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:16px;">📅 Upload Master Schedule</div>
+    <div style="background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:30px;text-align:center;cursor:pointer;margin-bottom:16px;" onclick="toast('📎 Schedule uploaded: Melbourne_CBD_Tower_v4.2.mpp','success')">
+      <div style="font-size:32px;margin-bottom:10px;">📅</div>
+      <div style="font-size:14px;font-weight:500;">Upload Schedule File</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px;">Supports: Primavera P6, MS Project (.mpp), CSV, Gantt XML</div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--green);border-radius:var(--radius);padding:12px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+      <span style="font-size:20px;">✅</span>
+      <div>
+        <div style="font-size:13px;font-weight:500;">Melbourne_CBD_Tower_v4.2.mpp</div>
+        <div style="font-size:11px;color:var(--text3);">Validated · 28 activities · 4 milestones flagged</div>
+      </div>
+      <span class="badge badge-green" style="margin-left:auto;">Validated</span>
+    </div>
+    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--red);margin-bottom:16px;">
+      ⚠️ AI detected 2 hidden dependencies: Structural inspection delay will impact Mechanical &amp; Electrical Rough-In by 5 days. Recommend updating trade sequence.
+    </div>
+    <button class="btn btn-primary" onclick="toast('✅ Schedule published to all trades','success')">Publish Schedule →</button>
+  </div>`;
+}
+
+function getAIOptimise(){
+  return `<div class="card">
+    <div class="ai-badge">⚡ AI Engine Active</div>
+    <div class="font-500" style="font-size:15px;margin:8px 0 4px;">Predictive Trade Schedule Optimisation</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:20px;">AI analyses dependencies, equipment availability, subcontractor reliability scores</div>
+    ${[
+      {n:'Soft-book mobile crane for Level 5 (48hr advance)',conf:94,impact:'Saves $8,400 idle cost'},
+      {n:'Reassign 4 concrete crew to Level 4 — 2 day recovery',conf:87,impact:'Recovers 2-day delay'},
+      {n:'Delay plumbing Zone C until electrical conduit done',conf:91,impact:'Prevents rework risk'},
+      {n:'Schedule steel delivery Tuesday 7AM — crane window',conf:89,impact:'100% crane utilisation'}
+    ].map(r=>`<div class="ai-card" style="margin-bottom:12px;">
+      <div class="ai-badge">⚡ AI Recommendation</div>
+      <div style="font-size:13px;font-weight:500;margin:6px 0;">${r.n}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Impact: ${r.impact}</div>
+      <div class="flex items-center justify-between">
+        <span class="ai-conf conf-high">${r.conf}% confidence</span>
+        <div class="flex gap-2">
+          <button class="btn btn-success btn-sm" onclick="toast('✅ AI recommendation accepted','success')">Accept</button>
+          <button class="btn btn-secondary btn-sm" onclick="toast('⏭️ Recommendation skipped','info')">Skip</button>
+        </div>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getReassign(){
+  return `<div class="card" style="max-width:520px;">
+    <div class="font-500" style="font-size:15px;margin-bottom:16px;">👥 Reassign Labour Crew</div>
+    <div style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--amber);margin-bottom:16px;">⚡ AI Alert: Level 5 crew lagging — structural frame 2 days behind. Recommend reassigning Level 4 concrete crew.</div>
+    <div class="form-group"><label>From Zone / Trade</label>
+      <select><option>Zone D — Concrete Crew (4 workers)</option><option>Zone C — Plumbing (2 workers)</option></select></div>
+    <div class="form-group"><label>To Zone / Trade</label>
+      <select><option>Zone B — Structural Steel Level 5</option><option>Zone A — Foundation</option></select></div>
+    <div class="form-group"><label>Number of Workers</label><input type="number" value="4" min="1" max="10"></div>
+    <div class="form-group"><label>Effective From</label><input type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Reason</label><textarea rows="2">Schedule recovery — structural frame 2 days behind due to crane congestion on Level 5.</textarea></div>
+    <button class="btn btn-primary" onclick="toast('✅ Crew reassigned — push notifications sent to 4 workers','success')">Reassign Crew →</button>
+  </div>`;
+}
+
+function getHandover(){
+  return `<div class="card">
+    <div class="font-500" style="font-size:15px;margin-bottom:4px;">📖 Digital Handover Manual</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;">Building progressively — tagged to Digital Twin</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <div class="stat-card" style="flex:1;text-align:center;"><div class="stat-label">Sections</div><div class="stat-value">8/14</div></div>
+      <div class="stat-card" style="flex:1;text-align:center;"><div class="stat-label">Documents</div><div class="stat-value">47</div></div>
+      <div class="stat-card" style="flex:1;text-align:center;"><div class="stat-label">Completion</div><div class="stat-value">57%</div></div>
+    </div>
+    ${[
+      {s:'As-Built Drawings',d:'Floors 1–3 complete',ok:true},
+      {s:'O&M Manuals',d:'HVAC, Lifts submitted',ok:true},
+      {s:'Warranties',d:'Steel, Concrete, Glazing',ok:true},
+      {s:'Compliance Certificates',d:'Fire, Structural Levels 1–3',ok:true},
+      {s:'Defect Register',d:'3 open defects',ok:false},
+      {s:'Facility Manager Briefing',d:'Not yet scheduled',ok:false}
+    ].map(s=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;">
+      <div><div style="font-size:12px;font-weight:500;">${s.s}</div><div style="font-size:11px;color:var(--text3);">${s.d}</div></div>
+      <span class="badge ${s.ok?'badge-green':'badge-amber'}">${s.ok?'Complete':'Pending'}</span></div>`).join('')}
+    <button class="btn btn-primary" style="margin-top:12px;" onclick="toast('📖 Handover manual PDF generated','success')">Generate Preview →</button>
+  </div>`;
+}
+
+function svgLineChart(id, labels, datasets, height=180){
+  // Legend rendered as HTML below chart — no SVG overlap
+  const W=560, H=height;
+  const LEGEND_H=22;
+  const pad={t:16,r:20,b:32,l:48};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  const n=labels.length;
+  const allVals=datasets.flatMap(d=>d.data);
+  const minV=Math.min(...allVals), maxV=Math.max(...allVals);
+  const pad_pct=(maxV-minV)*0.12||2;
+  const lo=minV-pad_pct, hi=maxV+pad_pct, range=hi-lo;
+  function px(i){return pad.l+i*(cW/(n-1));}
+  function py(v){return pad.t+cH-(((v-lo)/range)*cH);}
+  const colors=['#f97316','#3b82f6','#22c55e','#a855f7'];
+  let paths='',dots='',xLabels='',yLabels='',grid='',legendHTML='';
+  // Grid lines
+  const steps=5;
+  for(let s=0;s<=steps;s++){
+    const f=s/steps;
+    const v=Math.round(lo+f*range);
+    const y=pad.t+cH*(1-f);
+    grid+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#2a3a5c" stroke-width="0.5"/>`;
+    yLabels+=`<text x="${pad.l-6}" y="${y+4}" fill="#5a7090" font-size="10" text-anchor="end">${v}</text>`;
+  }
+  // X-axis labels — placed fully below chart area
+  labels.forEach((l,i)=>{
+    xLabels+=`<text x="${px(i)}" y="${H-6}" fill="#5a7090" font-size="10" text-anchor="middle">${l}</text>`;
+  });
+  // Lines and dots
+  datasets.forEach((ds,di)=>{
+    const c=colors[di%colors.length];
+    let d=`M${px(0).toFixed(1)},${py(ds.data[0]).toFixed(1)}`;
+    for(let i=1;i<ds.data.length;i++){
+      const mx=((px(i-1)+px(i))/2).toFixed(1);
+      d+=` C${mx},${py(ds.data[i-1]).toFixed(1)} ${mx},${py(ds.data[i]).toFixed(1)} ${px(i).toFixed(1)},${py(ds.data[i]).toFixed(1)}`;
+    }
+    paths+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+    ds.data.forEach((v,i)=>{
+      dots+=`<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4" fill="${c}" stroke="#0f1525" stroke-width="1.5"><title>${ds.label}: ${v}</title></circle>`;
+    });
+    legendHTML+=`<span style="display:inline-flex;align-items:center;gap:5px;margin-right:16px;font-size:11px;color:#9ab0d0;"><span style="display:inline-block;width:18px;height:3px;background:${c};border-radius:2px;flex-shrink:0;"></span>${ds.label}</span>`;
+  });
+  return `<div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg">${grid}${paths}${dots}${xLabels}${yLabels}</svg>
+    <div style="display:flex;flex-wrap:wrap;margin-top:8px;padding-left:48px;">${legendHTML}</div>
+  </div>`;
+}
+
+function svgBarChart(labels, values, colors, height=175){
+  const W=520, H=height;
+  const pad={t:28,r:20,b:38,l:48};
+  const cW=W-pad.l-pad.r, cH=H-pad.t-pad.b;
+  const n=labels.length;
+  const maxV=Math.max(...values)*1.2||1;
+  const bW=Math.min(48,(cW/n)*0.55);
+  const gap=cW/n;
+  let bars='',xL='',yL='',grid='';
+  for(let s=0;s<=4;s++){
+    const f=s/4;
+    const v=Math.round(maxV*f);
+    const y=pad.t+cH*(1-f);
+    grid+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#2a3a5c" stroke-width="0.5"/>`;
+    yL+=`<text x="${pad.l-6}" y="${y+4}" fill="#5a7090" font-size="10" text-anchor="end">${v}</text>`;
+  }
+  values.forEach((v,i)=>{
+    const x=pad.l+i*gap+(gap-bW)/2;
+    const bH=Math.max((v/maxV)*cH,2);
+    const y=pad.t+cH-bH;
+    const c=Array.isArray(colors)?colors[i%colors.length]:colors;
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bW}" height="${bH.toFixed(1)}" fill="${c}" rx="3" opacity="0.9"><title>${labels[i]}: ${v}</title></rect>`;
+    bars+=`<text x="${(x+bW/2).toFixed(1)}" y="${(y-6).toFixed(1)}" fill="#e8edf8" font-size="10" text-anchor="middle">${v}</text>`;
+    const short=labels[i].length>9?labels[i].substring(0,8)+'…':labels[i];
+    xL+=`<text x="${(x+bW/2).toFixed(1)}" y="${H-8}" fill="#5a7090" font-size="10" text-anchor="middle">${short}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg">${grid}${bars}${xL}${yL}</svg>`;
+}
+
+function svgDonut(slices, size=140){
+  const cx=size/2, cy=size/2, r=size*0.38, inner=size*0.22;
+  let total=slices.reduce((a,s)=>a+s.v,0), angle=-Math.PI/2, paths='', legend='';
+  slices.forEach((s,i)=>{
+    const a=2*Math.PI*(s.v/total);
+    const x1=cx+r*Math.cos(angle), y1=cy+r*Math.sin(angle);
+    const x2=cx+r*Math.cos(angle+a), y2=cy+r*Math.sin(angle+a);
+    const xi1=cx+inner*Math.cos(angle), yi1=cy+inner*Math.sin(angle);
+    const xi2=cx+inner*Math.cos(angle+a), yi2=cy+inner*Math.sin(angle+a);
+    const lg=a>Math.PI?1:0;
+    paths+=`<path d="M${x1},${y1} A${r},${r} 0 ${lg},1 ${x2},${y2} L${xi2},${yi2} A${inner},${inner} 0 ${lg},0 ${xi1},${yi1} Z" fill="${s.c}" opacity="0.9"><title>${s.l}: ${s.v}</title></path>`;
+    legend+=`<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:3px;"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${s.c};flex-shrink:0;"></span>${s.l} <span style="color:var(--text3);margin-left:auto;">${Math.round(s.v/total*100)}%</span></div>`;
+    angle+=a;
+  });
+  return `<div style="display:flex;align-items:center;gap:16px;">
+    <svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" style="flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">${paths}
+      <text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#e8edf8" font-size="13" font-weight="600">${total}</text>
+    </svg>
+    <div style="flex:1">${legend}</div>
+  </div>`;
+}
+
+function svgHeatmap(zones){
+  const cols=['#0d1f0d','#1a3d1a','#1f6b1f','#22c55e','#f59e0b','#ef4444'];
+  const labels=['Inactive','Low','Moderate','High','Critical'];
+  function heatColor(v){
+    if(v<=1)return cols[0];
+    if(v<=3)return cols[1];
+    if(v<=5)return cols[2];
+    if(v<=7)return cols[3];
+    if(v<=9)return cols[4];
+    return cols[5];
+  }
+  const W=520, H=300;
+  let rects='';
+  const layout=[
+    {z:'Zone A',n:['Foundation','& Basement'],x:10,y:10,w:155,h:130,v:zones[0]},
+    {z:'Zone B',n:['Structural','Steel'],x:175,y:10,w:155,h:130,v:zones[1]},
+    {z:'Zone C',n:['Electrical','& Plumbing'],x:340,y:10,w:170,h:130,v:zones[2]},
+    {z:'Zone D',n:['Concrete','Works'],x:10,y:150,w:155,h:140,v:zones[3]},
+    {z:'Zone E',n:['Facade','& Glazing'],x:175,y:150,w:155,h:140,v:zones[4]},
+    {z:'Zone F',n:['Fit-Out','& Finishes'],x:340,y:150,w:170,h:140,v:zones[5]}
+  ];
+  layout.forEach(z=>{
+    const c=heatColor(z.v);
+    const mid=z.y+z.h/2;
+    rects+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="${c}" rx="8" opacity="0.92"/>`;
+    rects+=`<text x="${z.x+z.w/2}" y="${mid-20}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">${z.z}</text>`;
+    z.n.forEach((line,li)=>{
+      rects+=`<text x="${z.x+z.w/2}" y="${mid-4+li*15}" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="10">${line}</text>`;
+    });
+    rects+=`<text x="${z.x+z.w/2}" y="${mid+30}" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-size="12" font-weight="600">${z.v}/10</text>`;
+  });
+  // HTML legend below SVG — no overlap possible
+  const legendHTML=cols.slice(0,5).map((c,i)=>
+    `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:14px;font-size:11px;color:#9ab0d0;"><span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:${c};flex-shrink:0;"></span>${labels[i]}</span>`
+  ).join('');
+  return `<div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="border-radius:10px;background:#0d1a0d;" xmlns="http://www.w3.org/2000/svg">${rects}</svg>
+    <div style="display:flex;flex-wrap:wrap;margin-top:8px;">${legendHTML}</div>
+  </div>`;
+}
+
+function getAnalytics(){
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  const burnData={label:'Budget Burn ($M)',data:[0.4,0.9,1.6,2.4,3.1,4.2]};
+  const planData={label:'Planned ($M)',data:[0.5,1.0,1.7,2.5,3.3,4.1]};
+  const progressData=[{label:'Actual %',data:[5,14,27,42,51,58]},{label:'Planned %',data:[8,17,30,44,55,62]}];
+  return `
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="stat-card"><div class="stat-label">Overall Progress</div><div class="stat-value">58%</div><div class="stat-sub text-green">On track ↑</div></div>
+    <div class="stat-card"><div class="stat-label">Budget Burn</div><div class="stat-value">$4.2M</div><div class="stat-sub">of $7.8M · 54%</div></div>
+    <div class="stat-card"><div class="stat-label">Milestone Variance</div><div class="stat-value text-amber">+3.5 days</div><div class="stat-sub">avg across active milestones</div></div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📈 Project Progress vs Plan — Monthly (%)</div>
+    ${svgLineChart('progress-chart', months, progressData, 180)}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">💰 Budget Burn vs Planned ($M)</div>
+      ${svgLineChart('budget-chart', months, [burnData,planData], 160)}
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">⏱ Milestone Variance (days)</div>
+      ${svgBarChart(['Foundation','Structural','Concrete','Mechanical','Electrical','Facade'],[0,2,0,5,5,0],['#22c55e','#f59e0b','#22c55e','#ef4444','#ef4444','#22c55e'],150)}
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">👷 Subcontractor Performance — Time-to-Rectification (days)</div>
+      ${svgBarChart(['ABC Concrete','SteelCo','ElectroPro','AquaFlow','Viridian'],[2.3,1.1,5.7,1.8,3.2],['#22c55e','#22c55e','#ef4444','#22c55e','#f59e0b'],150)}
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">📋 Milestone Status Distribution</div>
+      ${svgDonut([{v:2,l:'Approved',c:'#22c55e'},{v:1,l:'Complete',c:'#3b82f6'},{v:2,l:'In Progress',c:'#f97316'},{v:1,l:'At Risk',c:'#f59e0b'},{v:2,l:'Delayed/Upcoming',c:'#5a7090'}])}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:6px;">🗺️ Site Activity Heatmap — Melbourne CBD Tower (Live Worker Distribution)</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Colour intensity = number of active workers/activity level per zone. Matches RBAC zone access in Class Diagram.</div>
+    ${svgHeatmap([3,9,6,4,2,1])}
+  </div>`;
+}
+
+function getSafetyAnalytics(){
+  const weeks=['Wk 1','Wk 2','Wk 3','Wk 4','Wk 5','Wk 6'];
+  return `
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="stat-card"><div class="stat-label">Hazards This Month</div><div class="stat-value text-red">12</div><div class="stat-sub">2 critical, 4 high</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Resolution Time</div><div class="stat-value">2.4 days</div><div class="stat-sub">↓ 0.6 days vs last month</div></div>
+    <div class="stat-card"><div class="stat-label">SWMS Compliance</div><div class="stat-value text-green">82%</div><div class="stat-sub">4 audits overdue</div></div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📈 Hazard Incidents — Weekly Trend</div>
+    ${svgLineChart('hz-trend', weeks, [{label:'Reported',data:[4,6,5,8,7,5]},{label:'Resolved',data:[3,5,6,6,7,4]}], 170)}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">🔴 Hazards by Severity</div>
+      ${svgDonut([{v:2,l:'Critical',c:'#ef4444'},{v:4,l:'High',c:'#f97316'},{v:3,l:'Medium',c:'#f59e0b'},{v:3,l:'Low',c:'#22c55e'}])}
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">📍 Hazards by Zone</div>
+      ${svgBarChart(['Zone A','Zone B','Zone C','Zone D','Zone E'],[3,5,2,4,1],['#ef4444','#f97316','#f59e0b','#ef4444','#22c55e'],150)}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:6px;">🗺️ Hazard Heatmap — Risk Concentration by Zone</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Red = high hazard concentration · Matches Safety Lifecycle Activity Diagram zones</div>
+    ${svgHeatmap([3,8,4,7,1,0])}
+  </div>`;
+}
+
+function getLogReport(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return `
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="stat-card"><div class="stat-label">Deliveries This Week</div><div class="stat-value">34</div><div class="stat-sub">91% on-time</div></div>
+    <div class="stat-card"><div class="stat-label">Equipment Utilisation</div><div class="stat-value text-green">88%</div><div class="stat-sub">↑ 4% vs last week</div></div>
+    <div class="stat-card"><div class="stat-label">Site Congestion Events</div><div class="stat-value text-amber">3</div><div class="stat-sub">All resolved same day</div></div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">🚛 Daily Deliveries — This Week</div>
+    ${svgBarChart(days,[5,8,6,7,4,2,2],['#22c55e','#22c55e','#f97316','#22c55e','#f59e0b','#3b82f6','#3b82f6'],160)}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">⚙️ Equipment Utilisation by Asset</div>
+      ${svgBarChart(['TC-01','MC-03','CP-02','HT-01','EX-02'],[95,78,88,92,85],['#f97316','#ef4444','#f59e0b','#22c55e','#22c55e'],150)}
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">📦 Delivery Status Breakdown</div>
+      ${svgDonut([{v:14,l:'Delivered on time',c:'#22c55e'},{v:3,l:'Delayed',c:'#ef4444'},{v:5,l:'Scheduled',c:'#3b82f6'},{v:2,l:'Postponed',c:'#f59e0b'}])}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:6px;">🗺️ Delivery Traffic Heatmap — Site Entry Points</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Delivery volume and congestion risk per zone — supports Postpone/Accelerate use case decisions</div>
+    ${svgHeatmap([6,9,4,7,2,1])}
+  </div>`;
+}
+
+function getAssetAnalytics(){
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  return `
+  <div class="grid-3" style="margin-bottom:16px;">
+    <div class="stat-card"><div class="stat-label">Avg Asset Utilisation</div><div class="stat-value text-green">88%</div></div>
+    <div class="stat-card"><div class="stat-label">IoT Alerts This Month</div><div class="stat-value text-red">7</div><div class="stat-sub">5 resolved, 2 active</div></div>
+    <div class="stat-card"><div class="stat-label">Downtime Avoided</div><div class="stat-value">14 hrs</div><div class="stat-sub">via pre-emptive maintenance</div></div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📈 Asset Utilisation Trend — 6 Months (%)</div>
+    ${svgLineChart('asset-trend', months, [{label:'TC-01 Tower Crane',data:[82,88,91,87,93,95]},{label:'MC-03 Mobile Crane',data:[75,79,85,88,76,78]},{label:'CP-02 Concrete Pump',data:[90,85,88,92,88,88]}], 180)}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">🔔 IoT Alerts by Asset</div>
+      ${svgBarChart(['TC-01','MC-03','CP-02','HT-01','EX-02'],[1,3,2,0,1],['#22c55e','#ef4444','#f59e0b','#22c55e','#22c55e'],150)}
+    </div>
+    <div class="card">
+      <div class="font-500" style="margin-bottom:14px;">🔧 Maintenance Hours by Type</div>
+      ${svgDonut([{v:12,l:'Preventive',c:'#22c55e'},{v:5,l:'Corrective',c:'#ef4444'},{v:8,l:'Predictive (AI)',c:'#3b82f6'},{v:3,l:'Emergency',c:'#f97316'}])}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="font-500" style="margin-bottom:6px;">🗺️ Asset Location & Utilisation Heatmap</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Heat intensity = number of registered assets actively operating per zone — linked to IoT sensor network</div>
+    ${svgHeatmap([2,8,5,7,3,1])}
+  </div>`;
+}
+
+function getHazards(){
+  return `<div class="action-row">
+    <button class="btn btn-danger" onclick="toast('🔴 All critical hazards highlighted on Digital Twin','info')">🔴 Highlight on Twin</button>
+    <button class="btn btn-secondary" onclick="toast('📄 Incident report generated','success')">📄 Generate Report</button>
+  </div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">All Hazards</div>
+    ${[
+      {id:'HZ-047',n:'Exposed rebar at slab edge',z:'Zone A',sev:'critical',st:'Under Mitigation',rep:'Alex T.'},
+      {id:'HZ-048',n:'Water near electrical panel',z:'Zone C',sev:'high',st:'Under Assessment',rep:'Marco R.'},
+      {id:'HZ-049',n:'Missing guardrails Level 5',z:'Zone B',sev:'medium',st:'Reported',rep:'Sarah C.'},
+      {id:'HZ-050',n:'Chemical spill — paint bay',z:'Zone D',sev:'high',st:'Zone Cordoned',rep:'Casey N.'},
+      {id:'HZ-046',n:'Crane load exceeded limit',z:'Zone B',sev:'critical',st:'Resolved',rep:'Riley C.'}
+    ].map(h=>`<div class="list-item">
+      <div style="flex:1">
+        <div class="list-item-title">${h.id}: ${h.n}</div>
+        <div style="font-size:11px;color:var(--text3);">📍 ${h.z} · Reported by: ${h.rep}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${h.sev==='critical'?'badge-red':h.sev==='high'?'badge-orange':'badge-amber'}">${h.sev}</span>
+        <span class="badge badge-gray">${h.st}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('🔍 Hazard details opened','info')">Review</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getZoneAccess(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:16px;">🔒 Zone Access Management</div>
+    <div class="grid-2" style="margin-bottom:16px;">
+      ${[
+        {z:'Zone A',n:'Foundation & Basement',s:'restricted',r:'Active rebar hazard HZ-047'},
+        {z:'Zone B',n:'Structural Steel',s:'open',r:'Normal operations'},
+        {z:'Zone C',n:'Electrical & Plumbing',s:'open',r:'Normal operations'},
+        {z:'Zone D',n:'Concrete Works',s:'restricted',r:'Chemical spill — ongoing cleanup'},
+        {z:'Zone E',n:'Facade & Glazing',s:'open',r:'Normal operations'},
+        {z:'Zone F',n:'Fit-Out',s:'open',r:'Normal operations'}
+      ].map(z=>`<div style="background:var(--bg3);border:1px solid ${z.s==='restricted'?'rgba(239,68,68,0.4)':'var(--border)'};border-radius:var(--radius);padding:12px;">
+        <div class="flex items-center justify-between" style="margin-bottom:6px;">
+          <div class="font-500" style="font-size:13px;">${z.z} — ${z.n}</div>
+          <span class="badge ${z.s==='restricted'?'badge-red':'badge-green'}">${z.s}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;">${z.r}</div>
+        <button class="btn btn-sm ${z.s==='restricted'?'btn-success':'btn-danger'}" onclick="toast('${z.s==='restricted'?'✅ Zone access restored':'🔒 Zone access restricted'}','${z.s==='restricted'?'success':'error'}')">${z.s==='restricted'?'Restore Access':'Restrict Access'}</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function getIncidents(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="toast('📄 New incident report form opened','info')">📄 New Incident Report</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">Incident Reports</div>
+    ${[
+      {id:'IR-089',n:'HZ-047 Rebar exposure root cause analysis',d:'3 Jun 2026',st:'open'},
+      {id:'IR-088',n:'HZ-048 Water ingress investigation',d:'2 Jun 2026',st:'open'},
+      {id:'IR-087',n:'HZ-046 Crane overload — closed',d:'28 May 2026',st:'closed'},
+      {id:'IR-086',n:'HZ-045 Scaffolding inspection — cleared',d:'25 May 2026',st:'closed'}
+    ].map(i=>`<div class="list-item">
+      <div><div class="list-item-title">${i.id}: ${i.n}</div><div class="list-item-sub">${i.d}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${i.st==='open'?'badge-amber':'badge-green'}">${i.st}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('📄 Report opened','info')">View</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getSWMS(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📋 Safe Work Method Statements (SWMS) Audits</div>
+    ${[
+      {n:'Working at Heights — Level 5',d:'Last audit: 1 Jun 2026',s:'compliant'},
+      {n:'Crane Operations — Zone B',d:'Last audit: 28 May 2026',s:'compliant'},
+      {n:'Confined Space — Basement',d:'Last audit: 20 May 2026',s:'review-due'},
+      {n:'Hot Work Permit — Welding',d:'Last audit: 15 May 2026',s:'compliant'},
+      {n:'Electrical Isolation — Zone C',d:'Due: 10 Jun 2026',s:'overdue'}
+    ].map(s=>`<div class="list-item">
+      <div><div class="list-item-title">${s.n}</div><div class="list-item-sub">${s.d}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${s.s==='compliant'?'badge-green':s.s==='review-due'?'badge-amber':'badge-red'}">${s.s}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('📋 SWMS audit started','info')">Audit</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getDeliveries(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="openDeliveryModal()">📦 Book New Delivery Slot</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">All Delivery Slots</div>
+    ${[
+      {t:'08:00',n:'Steel 12T — BlueScope',bay:'Bay 1',s:'delivered'},
+      {t:'09:30',n:'Concrete — Hanson',bay:'Bay 2',s:'delivered'},
+      {t:'11:30',n:'Concrete Bay 2 — Boral',bay:'Bay 2',s:'en-route'},
+      {t:'13:00',n:'Glass Panels — Viridian',bay:'Bay 3',s:'scheduled'},
+      {t:'15:00',n:'Plumbing — Reece',bay:'Bay 1',s:'scheduled'},
+      {t:'Tomorrow 07:00',n:'Steel Frame 18T — BlueScope',bay:'Bay 1',s:'booked'}
+    ].map(d=>`<div class="list-item">
+      <div><div class="list-item-title">${d.t} — ${d.n}</div><div class="list-item-sub">${d.bay}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${d.s==='delivered'?'badge-green':d.s==='en-route'?'badge-orange':d.s==='scheduled'?'badge-blue':'badge-gray'}">${d.s}</span>
+        ${d.s!=='delivered'?`<button class="btn btn-secondary btn-sm" onclick="toast('⏰ Delivery postponed','info')">Postpone</button><button class="btn btn-success btn-sm" onclick="toast('🚀 Delivery accelerated','success')">Accelerate</button>`:''}
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function openDeliveryModal(){
+  openModal('📦 Book Delivery Slot',`
+    <div class="form-group"><label>Supplier</label><select><option>BlueScope Steel</option><option>Hanson Concrete</option><option>Boral</option><option>Viridian Glass</option><option>Reece Plumbing</option></select></div>
+    <div class="form-group"><label>Material / Description</label><input type="text" placeholder="e.g. Steel beams 12T" value="Structural Steel Sections 18T"></div>
+    <div class="form-group"><label>Delivery Date</label><input type="date" value="${new Date(Date.now()+86400000).toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Time Slot</label><select><option>07:00 — Bay 1 (available)</option><option>09:00 — Bay 2 (crane available)</option><option>13:00 — Bay 1 (available)</option></select></div>
+    <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--blue);">ℹ️ System checks: Crane TC-01 available 07:00–09:00 ✓ · Bay 1 clear ✓ · No site congestion predicted ✓</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('✅ Delivery slot booked — supplier notified','success')">Book Slot →</button>`);
+}
+
+function getVehicles(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">🚛 Live Vehicle Tracking</div>
+    ${[
+      {id:'TRK-022',d:'Steve Murray',eta:'23 min',dist:'12.4 km',s:'en-route'},
+      {id:'TRK-033',d:'Lee Nguyen',eta:'1h 45m',dist:'68 km',s:'departed'},
+      {id:'TRK-019',d:'Paul Richards',eta:'3h 10m',dist:'142 km',s:'loading'}
+    ].map(v=>`<div class="list-item">
+      <div>
+        <div class="list-item-title">${v.id} — ${v.d}</div>
+        <div style="font-size:11px;color:var(--text3);">ETA: ${v.eta} · ${v.dist}</div>
+      </div>
+      <span class="badge ${v.s==='en-route'?'badge-orange':v.s==='departed'?'badge-amber':'badge-gray'}">${v.s}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function getEquipment(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="openEquipModal()">🔧 Book Equipment</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">⚙️ Equipment Bookings</div>
+    ${[
+      {n:'Tower Crane #TC-01',sub:'Zone B Supervisor · All Day',s:'confirmed'},
+      {n:'Mobile Crane #MC-03',sub:'Zone A Supervisor · 08–12',s:'confirmed'},
+      {n:'Hoist #HT-01',sub:'Level 5 Crew · 13–17',s:'pending'},
+      {n:'Excavator #EX-02',sub:'Foundation Team · 08–16 (30 May)',s:'soft-booked'}
+    ].map(e=>`<div class="list-item">
+      <div><div class="list-item-title">${e.n}</div><div class="list-item-sub">${e.sub}</div></div>
+      <span class="badge ${e.s==='confirmed'?'badge-green':e.s==='pending'?'badge-amber':'badge-blue'}">${e.s}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function openEquipModal(){
+  openModal('🔧 Book Equipment',`
+    <div class="form-group"><label>Equipment</label><select><option>Tower Crane #TC-01 (Liebherr 280)</option><option>Mobile Crane #MC-03 (Tadano GR-800)</option><option>Hoist #HT-01</option><option>Excavator #EX-02</option></select></div>
+    <div class="form-group"><label>Date</label><input type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Time Window</label>
+      <div style="display:flex;gap:8px;"><input type="time" value="08:00" style="width:auto;flex:1;"><span style="display:flex;align-items:center;color:var(--text3);">to</span><input type="time" value="16:00" style="width:auto;flex:1;"></div></div>
+    <div style="background:var(--green-dim);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--green);">✓ Equipment available for selected window. No conflicts found.</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('✅ Equipment booked — operators notified','success')">Confirm Booking →</button>`);
+}
+
+function getInspections(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="openInspModal()">🔍 Request Inspection</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">Inspection Queue</div>
+    ${[
+      {id:'INS-031',n:'Level 3 Structural',t:'Government Inspector',d:'30 May',s:'pending'},
+      {id:'INS-032',n:'Level 4 Concrete',t:'Private Building Surveyor',d:'2 Jun',s:'scheduled'},
+      {id:'INS-033',n:'Electrical Zone C',t:'Government Inspector',d:'TBD',s:'awaiting-packet'},
+      {id:'INS-034',n:'Fire Safety Systems',t:'Private Surveyor',d:'TBD',s:'not-ready'}
+    ].map(i=>`<div class="list-item">
+      <div><div class="list-item-title">${i.id}: ${i.n}</div><div class="list-item-sub">${i.t} · ${i.d}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${i.s==='pending'?'badge-amber':i.s==='scheduled'?'badge-blue':i.s==='awaiting-packet'?'badge-purple':'badge-gray'}">${i.s.replace('-',' ')}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('🔍 Inspection review opened','info')">Review</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function openInspModal(){
+  openModal('🔍 Request Inspection',`
+    <div class="form-group"><label>Milestone</label><select><option>Level 5 Fit-Out (35% complete)</option><option>Electrical Rough-In (15% complete)</option></select></div>
+    <div class="form-group"><label>Inspector Type</label><select><option>Government Inspector</option><option>Private Building Surveyor</option></select></div>
+    <div class="form-group"><label>Preferred Date</label><input type="date" value="${new Date(Date.now()+604800000).toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Notes for Inspector</label><textarea rows="2">Structural completion Level 5 — steel frame and slab pour complete. Compliance packet auto-generated.</textarea></div>
+    <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--blue);">ℹ️ Digital Compliance Packet will be auto-compiled and dispatched to inspector before arrival.</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast('✅ Inspection INS-035 requested — inspector notified','success')">Send Request →</button>`);
+}
+
+function getDefects(){
+  return `<div class="action-row"><button class="btn btn-danger" onclick="openDefectModal()">❌ Create Defect Ticket</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">Defect Tickets</div>
+    ${[
+      {id:'DEF-012',n:'Column C5 — Concrete cover insufficient',sub:'ABC Concrete',hold:true,st:'In Rework',date:'1 Jun'},
+      {id:'DEF-013',n:'Beam R7 — Weld defect Section C',sub:'SteelCo',hold:false,st:'Open',date:'3 Jun'},
+      {id:'DEF-011',n:'Level 3 — Window seal failure',sub:'Viridian Glass',hold:false,st:'Resolved',date:'28 May'}
+    ].map(d=>`<div class="list-item">
+      <div><div class="list-item-title">${d.id}: ${d.n}</div><div class="list-item-sub">${d.sub} · ${d.date}</div></div>
+      <div class="flex items-center gap-2">
+        ${d.hold?`<span class="badge badge-red">⏸ Payment Hold</span>`:''}
+        <span class="badge ${d.st==='Resolved'?'badge-green':d.st==='In Rework'?'badge-amber':'badge-red'}">${d.st}</span>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function openDefectModal(){
+  openModal('❌ Create Defect Ticket',`
+    <div class="form-group"><label>Defect Location</label><select><option>Level 4 — Column C5 (Concrete)</option><option>Level 5 — Beam R7 (Steel)</option><option>Zone C — Electrical conduit</option></select></div>
+    <div class="form-group"><label>Subcontractor Responsible</label><select><option>ABC Concrete</option><option>SteelCo Pty Ltd</option><option>ElectroPro</option></select></div>
+    <div class="form-group"><label>Defect Description</label><textarea rows="3">Concrete cover to reinforcement insufficient — measured 18mm, minimum required 40mm per AS 3600. Structural integrity at risk.</textarea></div>
+    <div class="form-group"><label>Photo Evidence</label>
+      <div style="background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:14px;text-align:center;cursor:pointer;font-size:12px;color:var(--text3);" onclick="toast('📎 Photo evidence attached','success')">📷 Upload evidence photos</div></div>
+    <div class="form-group"><label>Place Payment Hold?</label>
+      <div style="display:flex;gap:10px;margin-top:4px;"><button class="btn btn-danger btn-sm" id="hold-yes" onclick="selectHold(true)">Yes — Place Hold</button><button class="btn btn-secondary btn-sm" id="hold-no" onclick="selectHold(false)">No Hold</button></div></div>
+    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--red);">⚠️ Payment hold will notify ERP system and block progress claim until defect is resolved.</div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="closeModal();toast('❌ Defect DEF-014 created — Payment hold active','error')">Create Defect Ticket →</button>`);
+}
+
+function selectHold(yes){
+  document.getElementById('hold-yes').className='btn btn-sm '+(yes?'btn-danger':'btn-secondary');
+  document.getElementById('hold-no').className='btn btn-sm '+(yes?'btn-secondary':'btn-success');
+}
+
+function getCompliance(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📋 Compliance Documents</div>
+    ${[
+      {n:'Structural Inspection Report INS-031',d:'Government · Approved',s:'approved'},
+      {n:'Fire Safety Certificate Level 1–3',d:'Private Surveyor · Valid',s:'valid'},
+      {n:'Occupancy Permit — Levels 1–2',d:'Building Commission VIC',s:'issued'},
+      {n:'Environmental Management Plan',d:'EPA VIC · Active',s:'valid'},
+      {n:'Building Permit BP-2026-01847',d:'Melbourne City Council',s:'active'}
+    ].map(c=>`<div class="list-item">
+      <div><div class="list-item-title">${c.n}</div><div class="list-item-sub">${c.d}</div></div>
+      <span class="badge badge-green">${c.s}</span></div>`).join('')}
+  </div>`;
+}
+
+function getReviewPackets(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📦 Compliance Packet Review</div>
+    ${[
+      {n:'Level 3 Structural — CP-031',d:'7 documents · Submitted 28 Apr',s:'reviewed'},
+      {n:'Level 4 Concrete — CP-032',d:'6 documents · Awaiting review',s:'pending'},
+      {n:'Electrical Zone B — CP-030',d:'5 documents · Complete',s:'approved'}
+    ].map(p=>`<div class="list-item">
+      <div><div class="list-item-title">${p.n}</div><div class="list-item-sub">${p.d}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${p.s==='approved'||p.s==='reviewed'?'badge-green':'badge-amber'}">${p.s}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('📦 Packet opened for review','info')">Open</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getIoTAlerts(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">🔔 IoT Maintenance Alerts</div>
+    ${[
+      {a:'MC-03 Abnormal vibration detected',d:'Hydraulic pressure sensor · Zone B',s:'critical',t:'2 min ago'},
+      {a:'CP-02 Engine temp above threshold',d:'Concrete Pump · Zone D',s:'warning',t:'18 min ago'},
+      {a:'TC-01 Lift capacity 95% today',d:'Tower Crane · All zones',s:'info',t:'1h ago'}
+    ].map(a=>`<div class="list-item">
+      <div><div class="list-item-title">${a.a}</div><div class="list-item-sub">${a.d} · ${a.t}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${a.s==='critical'?'badge-red':a.s==='warning'?'badge-amber':'badge-blue'}">${a.s}</span>
+        <button class="btn btn-primary btn-sm" onclick="toast('📅 Maintenance booking opened','info')">Schedule</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getAssets(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="toast('🔩 New asset registration form','info')">+ Register Asset</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">Living Ledger — All Assets</div>
+    ${[
+      {id:'TC-01',n:'Tower Crane',m:'Liebherr 280',h:'5,120',s:'operational',w:'Expires Dec 2027'},
+      {id:'MC-03',n:'Mobile Crane',m:'Tadano GR-800',h:'3,247',s:'alert',w:'Expires Jun 2026'},
+      {id:'CP-02',n:'Concrete Pump',m:'Putzmeister 42M',h:'2,890',s:'warning',w:'Valid'},
+      {id:'HT-01',n:'Hoist',m:'Alimak SC65',h:'1,450',s:'operational',w:'Valid'},
+      {id:'EX-02',n:'Excavator',m:'Cat 320',h:'4,200',s:'operational',w:'Expires Mar 2027'}
+    ].map(a=>`<div class="list-item">
+      <div><div class="list-item-title">${a.n} #${a.id} — ${a.m}</div><div class="list-item-sub">${a.h} engine hrs · Warranty: ${a.w}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${a.s==='operational'?'badge-green':a.s==='alert'?'badge-red':'badge-amber'}">${a.s}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('🔩 Asset details opened','info')">Details</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getIoT(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📡 IoT Telemetry — Live Feed</div>
+    ${[
+      {n:'Vibration — Crane MC-03',v:'8.2 Hz',p:82,c:'fill-red'},
+      {n:'Hydraulic Pressure — TC-01',v:'185 bar',p:62,c:'fill-amber'},
+      {n:'Engine Temp — CP-02',v:'97°C',p:88,c:'fill-red'},
+      {n:'Engine Hours — HT-01',v:'1,450 hrs',p:48,c:'fill-green'},
+      {n:'Fuel Level — EX-02',v:'72%',p:72,c:'fill-green'}
+    ].map(s=>`<div class="sensor-row">
+      <div class="sensor-name" style="width:200px;">${s.n}</div>
+      <div class="sensor-bar"><div class="sensor-fill ${s.c}" style="width:${s.p}%"></div></div>
+      <div class="sensor-val ${s.c==='fill-red'?'text-red':s.c==='fill-amber'?'text-amber':'text-green'}">${s.v}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function getScheduleMaint(){
+  return `<div class="card" style="max-width:520px;">
+    <div class="font-500" style="font-size:15px;margin-bottom:4px;">📅 Schedule Maintenance</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:20px;">Triggered by IoT Alert: MC-03 abnormal vibration</div>
+    <div style="background:var(--red-dim);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius);padding:10px;font-size:12px;margin-bottom:16px;">
+      <div style="font-weight:500;color:var(--red);margin-bottom:4px;">⚠️ AI Pre-emptive Alert — Mobile Crane #MC-03</div>
+      <div style="color:var(--text2);">Abnormal vibration pattern detected (8.2 Hz, threshold 5 Hz). AI recommends maintenance during next scheduled site break (12:00–13:00 today) to avoid unplanned downtime.</div>
+    </div>
+    <div class="form-group"><label>Asset</label><input type="text" value="Mobile Crane #MC-03 — Tadano GR-800" readonly></div>
+    <div class="form-group"><label>Maintenance Type</label><select><option>Hydraulic system inspection</option><option>Full service</option><option>Vibration diagnostic</option></select></div>
+    <div class="form-group"><label>Proposed Window</label>
+      <div style="display:flex;gap:8px;"><input type="date" value="${new Date().toISOString().split('T')[0]}" style="flex:1;"><input type="time" value="12:00" style="flex:1;"><input type="time" value="13:00" style="flex:1;"></div></div>
+    <div class="form-group"><label>Assigned Technician</label><select><option>James Kovac — Crane Specialist</option><option>Tom Singh — Mechanical</option></select></div>
+    <div class="form-group"><label>Fault Symptoms</label><textarea rows="2">Abnormal vibration 8.2 Hz detected at boom extension. Possible hydraulic pump wear. Noted during Level 5 steel lift at 09:42.</textarea></div>
+    <div style="background:var(--blue-dim);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius);padding:10px;font-size:12px;color:var(--blue);margin-bottom:16px;">ℹ️ Affected trades will be notified: Zone B Steel crew (3 workers) will receive push notification of 1hr maintenance delay.</div>
+    <button class="btn btn-primary btn-lg w-full" onclick="toast('✅ Maintenance booked — crew and logistics notified','success')">Confirm Maintenance Booking →</button>
+  </div>`;
+}
+
+function getTemplates(){
+  return `<div class="action-row"><button class="btn btn-primary" onclick="toast('📄 New template form opened','info')">+ New Template</button></div>
+  <div class="card">
+    <div class="font-500" style="margin-bottom:14px;">Compliance Templates — Version Control</div>
+    ${[
+      {n:'Safety Incident Report',v:'v3.2',d:'Updated 1 Jun 2026',s:'active'},
+      {n:'Structural Inspection Checklist',v:'v2.8',d:'Updated 15 May 2026',s:'active'},
+      {n:'Concrete Strength Test',v:'v1.5',d:'Updated 10 Apr 2026',s:'active'},
+      {n:'Confined Space Entry Permit',v:'v2.1',d:'Updated 20 Mar 2026',s:'active'},
+      {n:'Hot Work Permit',v:'v1.9',d:'Review due 30 Jun 2026',s:'review-due'},
+      {n:'SWMS — Working at Heights',v:'v4.0',d:'Updated 5 Mar 2026',s:'active'}
+    ].map(t=>`<div class="list-item">
+      <div><div class="list-item-title">${t.n}</div><div class="list-item-sub">${t.v} · ${t.d}</div></div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${t.s==='active'?'badge-green':'badge-amber'}">${t.s}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('✏️ Template editor opened','info')">Edit</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getUsers(){
+  return `<div class="card">
+    <div class="flex items-center justify-between" style="margin-bottom:14px;">
+      <div class="font-500">User Accounts (186)</div>
+      <input type="search" placeholder="Search users..." style="width:180px;font-size:12px;padding:5px 10px;">
+    </div>
+    ${[
+      {n:'Alex Thompson',r:'Site Worker',c:'SteelCo',s:'active'},
+      {n:'Jordan Lee',r:'Site Supervisor',c:'UrbanBuild AI',s:'active'},
+      {n:'Morgan Zhang',r:'Project Manager',c:'UrbanBuild AI',s:'active'},
+      {n:'Sam Rivera',r:'Safety Officer',c:'SafeWork NSW',s:'active'},
+      {n:'Sarah Chen',r:'Electrician',c:'PowerGrid',s:'pending'},
+      {n:'Marco Rossi',r:'Plumber',c:'AquaFlow',s:'pending'}
+    ].map(u=>`<div class="list-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">${u.n.split(' ').map(x=>x[0]).join('')}</div>
+        <div><div class="list-item-title">${u.n}</div><div class="list-item-sub">${u.r} · ${u.c}</div></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge ${u.s==='active'?'badge-green':'badge-amber'}">${u.s}</span>
+        ${u.s==='pending'?`<button class="btn btn-success btn-sm" onclick="toast('✅ User approved','success')">Approve</button><button class="btn btn-danger btn-sm" onclick="toast('❌ User rejected','error')">Reject</button>`:`<button class="btn btn-secondary btn-sm" onclick="toast('👤 User profile opened','info')">View</button>`}
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function getAudit(){
+  return `<div class="card">
+    <div class="flex items-center justify-between" style="margin-bottom:14px;">
+      <div class="font-500">Audit Logs</div>
+      <div class="flex gap-2">
+        <select style="width:auto;font-size:12px;padding:5px 10px;"><option>All Actions</option><option>Authentication</option><option>Data Changes</option><option>System Events</option></select>
+        <button class="btn btn-secondary btn-sm" onclick="toast('📥 Audit log exported','info')">Export</button>
+      </div>
+    </div>
+    ${[
+      {u:'Admin Smith',a:'APPROVE',d:'Profile #P-189 — Priya Sharma',t:'09:14 today'},
+      {u:'System',a:'AUTO-ALERT',d:'Hazard #HZ-048 created',t:'08:52 today'},
+      {u:'PM Johnson',a:'UPLOAD',d:'Master Schedule v4.2',t:'08:30 today'},
+      {u:'System',a:'PAYMENT-HOLD',d:'Defect #DEF-012 triggered hold on PC-031',t:'17:01 yesterday'},
+      {u:'Inspector Wilson',a:'APPROVE',d:'Inspection INS-031 — Level 3 Structural',t:'16:22 yesterday'},
+      {u:'System',a:'ALERT',d:'IoT: MC-03 vibration threshold exceeded',t:'09:42 today'}
+    ].map(l=>`<div class="list-item">
+      <div><div class="list-item-title">${l.u} → <span class="mono text-orange">${l.a}</span></div><div class="list-item-sub">${l.t} · ${l.d}</div></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function getIntegrations(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">🔗 API Integrations</div>
+    ${[
+      {n:'SAP ERP System',d:'Progress claims · Payment processing',s:'connected',last:'2 min ago'},
+      {n:'Xero Accounting',d:'Invoice generation · Financial reporting',s:'connected',last:'15 min ago'},
+      {n:'IoT Sensor Network',d:'128 sensors · Telemetry feed',s:'connected',last:'Live'},
+      {n:'Procore (BIM Sync)',d:'3D model updates · Field data',s:'connected',last:'1h ago'},
+      {n:'Government Portal',d:'Compliance submissions · Permits',s:'partial',last:'Yesterday'}
+    ].map(i=>`<div class="list-item">
+      <div><div class="list-item-title">${i.n}</div><div class="list-item-sub">${i.d} · Last sync: ${i.last}</div></div>
+      <span class="badge ${i.s==='connected'?'badge-green':'badge-amber'}">${i.s}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function getSafetyAnalytics_old(){return '';}
+function getDelSchedule(){return getDeliveries();}
+function getLogReport_old(){return '';}
+function getAuditTrail(){return getAudit();}
+function getAssetAnalytics_old(){return '';}
+function getSettings(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">⚙️ System Configuration</div>
+    ${[
+      {l:'Australian Data Residency',v:'Onshore servers — Sydney region · ACSC compliant',ok:true},
+      {l:'SOC2 Security Compliance',v:'Certified · Certificate valid until Dec 2026',ok:true},
+      {l:'GPS Geofencing Radius',v:'50 metres — configurable per site',ok:true},
+      {l:'AI Autonomous Authority',v:'Human-in-the-loop required — Miller policy (Section 4)',ok:true},
+      {l:'Notification Escalation Timer',v:'15 minutes no-acknowledgement trigger',ok:true},
+      {l:'Data Retention Policy',v:'7 years — Australian construction insurance standard',ok:true},
+      {l:'API Rate Limits',v:'1,000 requests/min per integration',ok:true},
+      {l:'Role-Based Access Control (RBAC)',v:'Active — 10 roles configured',ok:true}
+    ].map(s=>`<div class="list-item">
+      <div><div class="list-item-title">${s.l}</div><div class="list-item-sub">${s.v}</div></div>
+      <div class="flex gap-2">
+        <span class="badge ${s.ok?'badge-green':'badge-red'}">${s.ok?'Active':'Inactive'}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('⚙️ Settings editor opened','info')">Edit</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+
+function initPanelJS(panel){
+  if(panel==='dashboard'&&currentRole==='safety'){
+    hazardState=0;
+  }
+}
+
+function getComplianceDocs(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">📋 Compliance Documents</div>
+    ${[
+      {n:'Structural Inspection Report INS-031',d:'Government Inspector · Approved 30 May 2026',s:'approved'},
+      {n:'Fire Safety Certificate Level 1–3',d:'Private Surveyor · Valid',s:'valid'},
+      {n:'Occupancy Permit — Levels 1–2',d:'Building Commission VIC',s:'issued'},
+      {n:'Environmental Management Plan',d:'EPA VIC · Active',s:'valid'},
+      {n:'Building Permit BP-2026-01847',d:'Melbourne City Council · Active',s:'active'}
+    ].map(c=>`<div class="list-item">
+      <div><div class="list-item-title">${c.n}</div><div class="list-item-sub">${c.d}</div></div>
+      <span class="badge badge-green">${c.s}</span></div>`).join('')}
+  </div>`;
+}
+
+function getSettings(){
+  return `<div class="card">
+    <div class="font-500" style="margin-bottom:14px;">⚙️ System Configuration</div>
+    ${[
+      {l:'Australian Data Residency',v:'Onshore servers — Sydney region · ACSC compliant',ok:true},
+      {l:'SOC2 Security Compliance',v:'Certified · Certificate valid until Dec 2026',ok:true},
+      {l:'GPS Geofencing Radius',v:'50 metres — configurable per site',ok:true},
+      {l:'AI Autonomous Authority',v:'Human-in-the-loop required — Miller policy (Section 4 brief)',ok:true},
+      {l:'Notification Escalation Timer',v:'15 min no-acknowledgement trigger per SMD',ok:true},
+      {l:'Data Retention Policy',v:'7 years — Australian construction insurance standard',ok:true},
+      {l:'Role-Based Access Control (RBAC)',v:'Active — 10 roles configured',ok:true},
+      {l:'API Rate Limits',v:'1,000 requests/min per integration',ok:true}
+    ].map(s=>`<div class="list-item">
+      <div><div class="list-item-title">${s.l}</div><div class="list-item-sub">${s.v}</div></div>
+      <div class="flex gap-2">
+        <span class="badge ${s.ok?'badge-green':'badge-red'}">${s.ok?'Active':'Inactive'}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toast('⚙️ Settings editor opened','info')">Edit</button>
+      </div></div>`).join('')}
+  </div>`;
+}
+</script>
+</body>
+</html>
